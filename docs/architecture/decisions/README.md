@@ -1,0 +1,8 @@
+# Registro de decisões arquiteturais
+
+| ADR | Estado | Decisão |
+| --- | --- | --- |
+| [0001](0001-static-simulation.md) | Aceita para o planejamento | Aplicação estática e motores determinísticos separados da interface |
+| [0002](0002-license-pending.md) | Pendente da autora | Licenciamento de código, conteúdo e contribuições |
+
+Novas ADRs devem registrar contexto, alternativas, decisão, consequências, estado e data. Revisões preservam o histórico e apontam eventual substituição. Aceita para planejamento não significa implementada.
