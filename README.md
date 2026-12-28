@@ -6,7 +6,7 @@ Plataforma educacional em planejamento para aprender o funcionamento interno dos
 
 ## Estado real
 
-A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. A identidade visual, uma aula introdutória ao relógio lógico, a galeria de componentes e um console de ações simuladas também estão implementados. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os oito módulos educacionais completos permanecem planejados.
+A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. A identidade visual, o catálogo de seis aulas estruturadas, a galeria de componentes e um console de ações simuladas também estão implementados. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os demais módulos e algoritmos completos seguem no roadmap.
 
 A aplicação é estática: React, TypeScript, Vite e CSS, sem backend, containers, VMs, contas ou serviços pagos. React Flow, D3 e xterm.js só serão incorporados quando uma necessidade verificável justificar o custo. Python/FastAPI, SQLite e execução isolada de C pertencem a fases futuras.
 
@@ -80,3 +80,9 @@ A interface segue a [referência visual e regras da marca](docs/design/identity.
 Abra `/#/explorer` para acompanhar oito operações entre aplicação e hardware em traces educacionais declarativos. Selecione componentes sem executar, abra suas aulas, compare arquiteturas e boot, altere condição/cache/quantidade e use reproduzir/pausar/passo/voltar/reset/velocidade. Arquivo ausente e acesso negado interrompem o caminho no ponto previsto pelo modelo. Os controles não executam syscalls nem acessam o host.
 
 A demonstração anterior de sessões permanece em `/#/foundation`. [Contrato, limites, fontes e extensão futura](docs/architecture/os-explorer.md). Testes continuam nos comandos `npm run check` e `npm run test:e2e` em frontend.
+
+## Aulas estruturadas
+
+`/#/learning` oferece seis aulas completas (fundamentos, arquitetura, kernel/syscalls, boot, processos e memória), busca PT-BR/inglês, pré-requisitos, anterior/próxima, índice e glossário em `/#/glossary`. Os outros módulos continuam planejados. Atividades de comparação são conceituais e identificadas; o progresso registra prática e anotações locais, sem certificar compreensão.
+
+Conteúdo em JSON independe da UI. `npm run content:check` valida schema, referências internas e pré-requisitos; `npm run build` já executa esse gate. Markdown é renderizado sem HTML bruto ou imagens embutidas. Veja [contrato, autoria, dependências e limites](docs/architecture/learning-platform.md). A rota antiga de relógio e as fichas do Explorer continuam acessíveis.

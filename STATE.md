@@ -1,62 +1,75 @@
 # Estado do KernelLab
 
-Atualização: 2026-12-28. Etapa: 04-E — OS Architecture Explorer. Branch: `feat/04-os-architecture-explorer`. Base local: `eb90891` (fundação e identidade já presentes). A numeração desta solicitação não implementa automaticamente as antigas etapas de algoritmos/progresso do roadmap.
+Atualização: 2026-12-28. Etapa: 05-L — plataforma de aulas. Branch: `feat/05-learning-platform`. Base: `7a96f93`, contendo identidade e Explorer. Esta numeração não conclui automaticamente os antigos itens de algoritmos/progresso do roadmap.
 
 ## 1. Resumo
 
-Explorador em `/#/explorer` ensina operações entre aplicação e hardware com oito traces educacionais declarativos. Diagrama em camadas selecionável, detalhes, aulas associadas, parâmetros, descrição causal sincronizada, timeline, comparação monolítico/microkernel/híbrido e boot com variações. Reproduzir/pausar, passo, histórico para voltar, reset e velocidade funcionam sobre um único estado determinístico. Não executa syscalls, acessa arquivos do host ou alega captura Linux real.
+Sistema de aulas com conteúdo JSON independente da UI, schema/links/pré-requisitos validados no build, Markdown sem HTML bruto, busca local PT-BR/inglês, índice, anterior/próxima, glossário e retomada local. Seis aulas completas: fundamentos, arquitetura, kernel/syscalls, boot, processos e memória. Quatro módulos com aulas reais disponíveis; nove módulos restantes explicitamente planejados. Cada aula oferece previsão, comparação manipulável, anotação e aplicação com feedback causal.
 
 ## 2. Arquivos criados e modificados
 
-Criados: `frontend/src/domain/architecture/{types,scenarios,player}.ts`; `content/architectureNodes.ts`; `visualizations/ArchitectureDiagram.tsx`; `features/explorer/{OSExplorer,NodeDetails,ArchitectureLesson,ArchitectureComparisons}.tsx`; `app/explorer.css`; `tests/{explorer.test.ts,OSExplorer.test.tsx}` e `e2e/explorer.spec.ts`.
+Conteúdo: `frontend/src/content/learning/catalog.{json,ts}` e seis arquivos JSON em lessons. Contratos/regra: `domain/learning/{types,schema,catalog,progress}.ts`. UI: `components/SafeMarkdown.tsx`, `features/learning/{LearningIndex,LessonPage,LessonDiagram,Exercise,ConceptExperiment,LearningResume,Glossary}.tsx`, serviço LearningStore e app/learning.css. Validador em scripts/validate-content.mjs; testes learning, learningProgress, LearningUI e E2E learning.spec.ts.
 
-Modificados: App.tsx (rotas/aulas/contexto), Home.tsx (entrada real do Explorer), styles.css (import), ui.tsx (label opcional de Tabs); README.md, ROADMAP.md, STATE.md e índice de ADRs. Criados docs/architecture/os-explorer.md, ADR 0005 e duas screenshots selecionadas com índice atualizado. A lista exata consta no diff/commits.
+Modificados: package.json/lockfile, tsconfig, lint, App, layout/styles, Home, ClockLesson (agora prévia baseada no catálogo), ficha ArchitectureLesson, AGENTS.md, README.md, ROADMAP.md, STATE.md, modelo de conteúdo e índice de ADRs. Novos guia de Learning, ADR 0006 e três screenshots com índice atualizado. A lista exata está nos commits.
 
 ## 3. Decisões técnicas
 
-Cenários: abrir/ler arquivo, iniciar imagem em processo existente, criar processo, mapear memória, entrada de teclado, escrita, IPC local e término. Parâmetros incluem condição, cache dos dados da leitura e quantidade (1–4096 bytes/KiB conforme cenário). Alteração explícita reinicia o trace; rascunho da quantidade só entra ao aplicar. Falhas interrompem no estágio causal (ENOENT na resolução, EACCES na autorização, exemplos de limites/recursos nos demais). _exit não recebe uma falha normal inventada.
+IDs/slugs estáveis, módulo, nível, duração opcional (nenhuma estimativa inventada), objetivos, pré-requisitos, 12 tipos de seção em ordem, referências específicas, experimentos e avaliações. Seis aulas em JSONs próprios; catálogo agrega dados sem UI. Diagrama e explicação partilham a mesma fonte. Glossário com 25 termos/aliases e busca sem diferença de acentos/maiúsculas.
 
-15 nós com responsabilidade, relações, exemplo, analogia, motivação, erro comum, segurança e referências. Shell e bibliotecas são diferentes e agrupados explicitamente. Syscall é interface, não um processo intermediário. Cache pode evitar disco; escrita aceita não garante durabilidade; reserva virtual não implica RAM toda residente; retorno de mmap precede o primeiro acesso.
+Build chama content:check antes de gerar artefatos. O validador runtime verifica schema, unicidade, módulos, avaliações, diagramas, referências HTTPS, pré-requisitos sem ciclos e links/âncoras existentes via AST CommonMark. React Markdown ignora HTML e imagens embutidas, restringe URLs e não usa dangerouslySetInnerHTML/MDX/rehype-raw. unified/remark-parse são reutilizados na validação; lockfile atualizado. Sem backend/serviço externo.
 
-Player puro em TypeScript, sem React/DOM/APIs/tempo físico/aleatoriedade. `createExplorer` retorna Result; estado e trace congelados; limite de 32 passos/frames. Histórico de cursores restaura a projeção do trace imutável e pausa. UI despacha avance lógico a partir de timer opcional de 500/1000/2000 ms; pause/reconfigure/unmount limpam timer e avanço tardio em estado pausado é ignorado. Seleção visual independe de reprodução. Sem animação de movimento; modo manual sempre disponível.
+Atividades embutidas são conceituais, identificadas e com futureIntegration obrigatório; não fingem um simulador de processos, RAM/swap, boot ou filesystem. Exemplos PID/PPID, programa/processo e estados têm limites em relação ao Linux explícitos; memória distingue reserva virtual, residência, RAM e swap. Experiências complementares abrem os recursos existentes, sem pontuar a visita.
 
-Origem `educational`, versão 1. Não se alteraram kernel/SessionStore, schema de exportação ou deps. Uma projeção de eventos reais exige outro contrato/proveniência versionados; não converter clock.advanced em syscall fictícia. Documentado na ADR 0005 e no guia do Explorer. Sem biblioteca de grafos ou infraestrutura nova.
+LearningStore e domínio de progresso registram última aula, seção escolhida, respostas, variantes e notas com chave/schema exclusivos v1. Snapshots congelados; leitura/escrita negada, quota, dados corrompidos e versão desconhecida têm fallback/aviso. A retomada é da seção marcada, não rastreamento de scroll. Conclusão é um registro pessoal: duas respostas corretas, comparação de duas condições e anotação de 20+ caracteres. Não certifica entendimento nem avalia semanticamente a anotação.
 
-## 4. Inspeção e testes executados
+Rotas antigas preservadas; fichas do Explorer são identificadas como contexto e ligadas às aulas canônicas. AGENTS agora exige concluir as aulas associadas antes de fechar uma etapa de simulador; CLAUDE continua compatível por remeter integralmente a AGENTS.
 
-Instruções, README, ROADMAP, STATE, arquitetura/ADRs, identidade, código e testes revisados; árvore inicial limpa. Comentários/reviews do PR #4 consultados via GitHub CLI: listas vazias. Branch própria criada; nenhum trabalho local sobrescrito.
+## 4. Inspeção e validação executadas
 
-- TDD: sete testes do player escritos primeiro; primeira execução falhou por módulo inexistente, depois passou com implementação.
-- `npm run check`: **aprovado**, incluindo ESLint, Prettier, typecheck da aplicação e domínio sem DOM, **23 testes em 5 arquivos** e build Vite estático.
-- Testes de lógica: oito cenários determinísticos/bounded, sequência de leitura, cache com/sem disco, sucesso/ausente/negado, interrupção antes de etapas posteriores, reset, limite, pausa, retrocesso, imutabilidade e configuração inválida preservando estado. Timer falso testa cadência, pausa e histórico. Integração verifica seleção sem execução, aula e reinício ao trocar cenário/parâmetros.
-- `npm run test:e2e`: **18 aprovados**, Chromium/Firefox/WebKit. Inclui regressões anteriores e fluxos do Explorer: negação/ausência no estágio certo, retrocesso, reset, parâmetros novos sem resíduos, reprodução/pausa, seleção por teclado e links de aula dos 15 nós, retorno contextual, 404, comparações e boot.
-- Axe: sem violações nas telas cobertas dos dois temas, boot e retorno contextual. Na implementação foi corrigido scroll herdado da lista de boot e a timeline rolável ganhou foco/nome acessível. O seletor de operação recebeu nome exato para evitar ambiguidade com a região de parâmetros.
-- Responsividade: 360/768/1440 CSS px, sem overflow horizontal da página; reduced motion testado. Capturas reais Chromium em claro/escuro inspecionadas, incluindo desktop/tablet/mobile. Duas evidências selecionadas estão em docs/design/screenshots; capturas completas de teste ficam em frontend/test-results ignorado pelo Git.
-- Referências primárias consultadas na web: man-pages syscalls/open/read/fork/execve/mmap/write/unix/_exit e documentação do kernel sobre input/EFI stub/init. Textos próprios, sem reprodução extensiva; fontes específicas no conteúdo e guia.
-- `git diff --check` e links locais da documentação: verificados no encerramento e registrados na saída da etapa.
+Árvore inicial limpa. Instruções, arquitetura/ADRs, conteúdo e componentes/testes anteriores inspecionados; comentários e reviews do PR #5 consultados via GitHub CLI retornaram listas vazias. Branch específica criada sem sobrescrever trabalho existente.
 
-Ferramentas locais: Node 22 em /tmp/kernellab-tools; bibliotecas temporárias do WebKit pré-carregadas conforme etapa anterior, sem alteração de pacotes do hospedeiro. Sandbox falha antes de executar comandos; execuções escaladas com autorização. CI está configurada para os comandos acima, mas execução remota não foi observada nesta etapa. Nenhum push, merge ou deploy.
+TDD: testes de catálogo e progresso escritos primeiro; execuções iniciais falharam pela ausência de implementação. Depois passaram; foram ampliados para versões, ciclos, IDs duplicados, segurança de renderização e falhas de storage.
+
+- `npm run check`: **aprovado**, incluindo ESLint, Prettier, typecheck da aplicação/domínio sem DOM, **32 testes em 8 arquivos**, content:check e build Vite.
+- `npm run content:check`: **aprovado** para seis aulas/13 módulos. Teste negativo real inseriu temporariamente um link inexistente em uma aula e confirmou exit code 1 com erro de link; original restaurado byte a byte antes da validação positiva/build/E2E.
+- `npm run test:e2e`: **27 aprovados** em Chromium/Firefox/WebKit, incluindo regressões de fundação/identidade/Explorer. Novos fluxos cobrem busca PT/EN, glossário, anterior/próxima, feedback errado/certo, comparação, anotação, registro insuficiente/suficiente, retomada após reload com foco na seção e 404.
+- Schema: tipos, links inexistentes, pré-requisito ausente/cíclico, versões, duplicação, referências inseguras e conteúdo incompleto testados. Progresso: retomada, respostas, requisitos de evidência, imutabilidade, dados corrompidos, versão desconhecida, quota/acesso negado e limpeza restrita à chave de aprendizagem.
+- Renderização segura: testes com HTML/script/iframe, imagem remota e URL javascript não criam elementos executáveis/imagens nem URL insegura. Atividades têm feedback causal por alternativa.
+- Axe: zero violações nas seis aulas cobertas e nos estados de atividade/retomada; regressões anteriores também aprovadas. Layout de leitura em 360/768/1440 px, claro/escuro e reduced motion verificados, sem overflow horizontal geral. Screenshots reais inspecionadas; ajustados contraste de placeholders, indicação da trilha ativa e agrupamento dos módulos planejados.
+- `npm audit`: zero vulnerabilidades reportadas após instalar as três dependências Markdown.
+- Instalação limpa dos arquivos commitados via git archive em /tmp/kernellab-learning-clean, seguida de npm ci e npm run check: **aprovados**, incluindo os mesmos 32 testes, validação de conteúdo e build.
+- Links Markdown locais e git diff --check verificados no encerramento; nenhum resultado de teste remoto presumido.
+
+Fontes reais consultadas: OSTEP introdução/capítulo 2; documentação do kernel sobre memória, EFI stub e init; man-pages PID namespaces, proc_pid_stat e syscalls; fontes de open/fork/execve/mmap também reaproveitadas das consultas do Explorer. URLs, seções, autores e data constam no conteúdo. Textos/exemplos originais, sem reprodução extensiva.
+
+Ambiente: Node 22 local temporário, browsers Playwright e bibliotecas WebKit temporárias conforme etapas anteriores; nenhum pacote do host alterado. Execução escalada por falha do sandbox antes dos comandos. CI existente executa o novo gate via build, mas CI remota não foi observada nesta entrega. Sem push, merge ou deploy.
 
 ## 5. Critérios atendidos
 
-Layout com operação/diagrama/detalhes/timeline; componentes solicitados selecionáveis sem animação; conteúdo e aula por nó; limites de bibliotecas/syscalls/cache explícitos; comparações e boot não universais; oito cenários com parâmetros, etapas, causalidade, resultados e falhas pertinentes; controles reais e texto sincronizado; reinício explícito de parâmetros; testes solicitados e regressões aprovados localmente. Identidade e modo estático preservados.
+Catálogo independente da UI e validado no build, 13 módulos com publicação honesta, seis aulas iniciais completas com sequência pedagógica exigida, pré-requisitos e termos explicados, diagramas coerentes, exemplos PID/PPID/estados/RAM/swap/virtual/programa-processo, busca PT/EN, índice/glossário, atividades conceituais rotuladas e integração futura registrada, avaliações certas/erradas com feedback causal, retomada e navegação testadas. A regra de completar aulas de novos simuladores está permanente.
 
-O usuário pode prever a condição, conferir onde o modelo para, explicar a fronteira user/kernel e abrir o conceito associado. Não há alegação de execução fiel de uma distribuição/versão do Linux.
+A estrutura e o conteúdo foram revisados para uso introdutório. Não se afirma validação de compreensão com estudantes, que ainda não ocorreu.
 
 ## 6. Limitações e pendências
 
-Modelo introdutório, sem implementar subsistemas reais, latência, escalonamento, ABI, concorrência, DMA, retornos parciais/EOF, filesystem ou políticas completas de segurança. Arquivo fictício de 4096 bytes e metadados em cache; diretórios-pai acessíveis. Comunicação AF_UNIX conceitual, não rede real. Boot e categorias de kernel variam; não há trace de boot de um host.
+Ainda não há simuladores completos de processos, paginação ou boot; comparações são conceituais e experiências do Explorer são traces educacionais. Escalonamento, concorrência, arquivos, E/S, acesso, virtualização, programação de sistemas, administração e segurança completos permanecem planejados. Glossário e primeiras aulas introduzem esses termos apenas conforme necessário.
 
-Player não persiste nem importa traces externos; navegar para fora inicia outro player ao retornar. Histórico só volta a projeção local. Aprendizado não registra conclusão nem certifica resposta. Assets/fontes oficiais e licença continuam pendentes; não foram reabertos nesta etapa. Auditoria manual completa com leitor de tela e validação pedagógica com estudantes não realizadas. Axe não é certificação WCAG.
+Progresso pessoal é editável, local e pode ser perdido ao limpar armazenamento; não é certificação/sincronização. A anotação exige tamanho mínimo, não avaliação semântica. Não há migração de versões futuras. Retomada marca seção escolhida, não posição exata de scroll. Validação de links não verifica disponibilidade permanente de fontes externas nem substitui revisão técnica.
+
+Pendente revisão pedagógica independente/com iniciantes, auditoria manual completa com leitor de tela, deploy/CI remota, assets finais/fontes da marca e licença do projeto. Markdown usa CommonMark, sem HTML bruto/imagens/MDX e sem suporte adicional a tabelas GFM.
 
 ## 7. Riscos
 
-Confundir trace educacional com mecanismo implementado: mitigado por origem tipada, rótulos e documentação. Vincular eventos reais sem contrato produziria causalidade falsa: nova ADR/projetor exigidos. Estado de foco versus componente ativo pode ser confundido: texto diferencia ambos, seleção não executa. Novos cenários precisam de oráculos, limites e revisão das fontes para evitar ensinar uma simplificação como Linux real.
+Conteúdo estruturalmente válido pode estar pedagogicamente errado: revisão de fontes e causalidade continua necessária. Mudanças de IDs/gabaritos podem invalidar progresso antigo: planejar migração ao versionar. Confundir comparação com mecanismo Linux real é mitigado por rótulos e futureIntegration. Reutilizar HTML/URLs arbitrárias comprometeria a segurança: manter o renderer restrito e testes. Aumentar conteúdo exige vigiar tamanho do bundle e leitura mobile; nenhuma fonte externa ou serviço pago foi adicionado.
 
 ## 8. Commits
 
-Dois commits locais da etapa: `feat: add declarative OS architecture explorer and playback` e `docs: document explorer model limits validation and evidence`. Hashes disponíveis em git log e relatório final. Autoria da mantenedora, sem assinatura de assistente, trailer de coautoria ou conector.
+`5f01a57` — feat: add validated learning catalog and six complete lessons.
+
+`8229f90` — feat: add learning reader exercises search and local progress.
+
+Commit documental: docs: document learning authoring evidence and validation (hash no git log e relatório final). Autoria da mantenedora, sem assinatura de assistente, selo de aplicativo ou coautoria.
 
 ## 9. Próxima etapa recomendada
 
-Implementar o primeiro subsistema funcional de processos/escalonamento com TDD e schema/replay próprios revisados. Só então projetar eventos reais no Explorer com proveniência explícita, mantendo os cenários educacionais identificados. Incorporar assets de marca quando fornecidos, sem bloquear a fundação existente.
+Implementar o subsistema de processos/escalonamento com TDD e completar a integração das aulas correspondentes antes de encerrar sua etapa. Depois ampliar memória com paginação testada, mantendo origem/proveniência explícitas e as atividades conceituais como opção didática. Validar a trilha com iniciantes antes de afirmar eficácia pedagógica.
