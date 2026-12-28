@@ -2,11 +2,11 @@
 
 **Explore. Understand. Experiment. Secure.**
 
-Plataforma educacional em planejamento para aprender o funcionamento interno dos sistemas operacionais, especialmente Linux, e relacioná-lo à administração, programação de sistemas e cibersegurança defensiva. A experiência pretendida combina explicações próprias, visualizações, simuladores funcionais, laboratórios e desafios com avaliação por evidências.
+Plataforma educacional para aprender o funcionamento interno dos sistemas operacionais, especialmente Linux, e relacioná-lo à administração, programação de sistemas e cibersegurança defensiva. A experiência pretendida combina explicações próprias, visualizações, simuladores funcionais, laboratórios e desafios com avaliação por evidências.
 
 ## Estado real
 
-A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. A identidade visual, o catálogo de seis aulas estruturadas, a galeria de componentes e um console de ações simuladas também estão implementados. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os demais módulos e algoritmos completos seguem no roadmap.
+A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. A identidade visual, o catálogo de sete aulas estruturadas, a galeria de componentes e um console de ações simuladas também estão implementados. O Process Manager agora implementa processos/threads, espera, término e CPU com FIFO provisório. Memória e arquivos completos, scheduler da etapa 07 e backend ainda não existem. Os demais módulos e algoritmos completos seguem no roadmap.
 
 A aplicação é estática: React, TypeScript, Vite e CSS, sem backend, containers, VMs, contas ou serviços pagos. React Flow, D3 e xterm.js só serão incorporados quando uma necessidade verificável justificar o custo. Python/FastAPI, SQLite e execução isolada de C pertencem a fases futuras.
 
@@ -83,6 +83,14 @@ A demonstração anterior de sessões permanece em `/#/foundation`. [Contrato, l
 
 ## Aulas estruturadas
 
-`/#/learning` oferece seis aulas completas (fundamentos, arquitetura, kernel/syscalls, boot, processos e memória), busca PT-BR/inglês, pré-requisitos, anterior/próxima, índice e glossário em `/#/glossary`. Os outros módulos continuam planejados. Atividades de comparação são conceituais e identificadas; o progresso registra prática e anotações locais, sem certificar compreensão.
+`/#/learning` oferece sete aulas completas (fundamentos, arquitetura, kernel/syscalls, boot, processos, memória e investigação de lentidão), busca PT-BR/inglês, pré-requisitos, anterior/próxima, índice e glossário em `/#/glossary`. Os outros módulos continuam planejados. Comparações conceituais são identificadas; as duas aulas de processos incluem também um experimento funcional isolado do mesmo motor; o progresso registra prática e anotações locais, sem certificar compreensão.
 
 Conteúdo em JSON independe da UI. `npm run content:check` valida schema, referências internas e pré-requisitos; `npm run build` já executa esse gate. Markdown é renderizado sem HTML bruto ou imagens embutidas. Veja [contrato, autoria, dependências e limites](docs/architecture/learning-platform.md). A rota antiga de relógio e as fichas do Explorer continuam acessíveis.
+
+## Process Manager
+
+Abra `/#/processes`: crie processos/threads, inicie, bloqueie por evento, desperte, suspenda/retome, encerre e espere/colete filhos. Árvore, tabela filtrável, propriedades, filas, CPU e eventos vêm do mesmo motor. Carregue pai aguarda filho, órfão, zumbi ou CPU-bound; controle ticks e reset. O modo integrado compartilha a sessão com `/#/computer`; o livre é independente.
+
+CPU única, FIFO provisório não preemptivo por processo e uma thread por tick. Demanda de memória é parâmetro, prioridade é metadado e descritores ainda estão ausentes. Zumbi não executa; órfão vivo é adotado pelo init virtual. Nenhum processo do host é acessado. Sessões de processos ficam em memória até recarregar; export/import explícitos usam `kernellab.computer` v2 por replay atômico, sem alterar a persistência v1 do laboratório de relógio.
+
+As aulas `/#/learning/programas-e-processos` e `/#/learning/investigar-lentidao` permitem testar disputa por CPU e distinguir visibilidade, elegibilidade e disponibilidade. [Contrato, limites e integração futura](docs/architecture/process-manager.md) · [ADR 0007](docs/architecture/decisions/0007-process-manager.md).

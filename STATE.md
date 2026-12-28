@@ -1,75 +1,85 @@
 # Estado do KernelLab
 
-Atualização: 2026-12-28. Etapa: 05-L — plataforma de aulas. Branch: `feat/05-learning-platform`. Base: `7a96f93`, contendo identidade e Explorer. Esta numeração não conclui automaticamente os antigos itens de algoritmos/progresso do roadmap.
+Atualização: 2026-12-28. Etapa: **06-P — Process Manager**. Branch: `feat/06-process-simulator`. Base: `48498b2`, contendo fundação, identidade, Explorer e Learning. As etapas 07-S e 08-M permanecem futuras; esta entrega não conclui automaticamente os itens antigos de algoritmos do roadmap.
 
-## 1. Resumo
+## 1. Resumo da implementação
 
-Sistema de aulas com conteúdo JSON independente da UI, schema/links/pré-requisitos validados no build, Markdown sem HTML bruto, busca local PT-BR/inglês, índice, anterior/próxima, glossário e retomada local. Seis aulas completas: fundamentos, arquitetura, kernel/syscalls, boot, processos e memória. Quatro módulos com aulas reais disponíveis; nove módulos restantes explicitamente planejados. Cada aula oferece previsão, comparação manipulável, anotação e aplicação com feedback causal.
+Motor funcional de processos/threads virtuais, com seis estados, PID/PPID/TID estáveis, árvore, proprietário, demanda de memória, prioridade e CPU lógica. Criar, iniciar, bloquear por evento, despertar, suspender, retomar, encerrar e esperar/coletar filho mudam o estado real do modelo. CPU única com FIFO provisório por processo; uma thread recebe CPU por tick.
+
+Process Manager em `/#/processes` integra árvore clicável, tabela filtrável, CPU/filas, regras de transição, propriedades, timeline, criação e ações contextuais, tick/reset e export/import. Modo livre é independente; modo integrado compartilha o mesmo store com o inspetor e `/#/computer`. Quatro cenários executam listas reais de ações: pai aguarda filho, órfão, zumbi e CPU-bound.
+
+A aula de processos foi completada para os mecanismos entregues; nova aula de investigação de lentidão demonstra disputa por CPU, visibilidade e disponibilidade. Ambas embutem instância isolada do mesmo motor, além de comparações conceituais rotuladas. Catálogo passa a sete aulas, mantendo os demais módulos planejados.
 
 ## 2. Arquivos criados e modificados
 
-Conteúdo: `frontend/src/content/learning/catalog.{json,ts}` e seis arquivos JSON em lessons. Contratos/regra: `domain/learning/{types,schema,catalog,progress}.ts`. UI: `components/SafeMarkdown.tsx`, `features/learning/{LearningIndex,LessonPage,LessonDiagram,Exercise,ConceptExperiment,LearningResume,Glossary}.tsx`, serviço LearningStore e app/learning.css. Validador em scripts/validate-content.mjs; testes learning, learningProgress, LearningUI e E2E learning.spec.ts.
+Criados:
 
-Modificados: package.json/lockfile, tsconfig, lint, App, layout/styles, Home, ClockLesson (agora prévia baseada no catálogo), ficha ArchitectureLesson, AGENTS.md, README.md, ROADMAP.md, STATE.md, modelo de conteúdo e índice de ADRs. Novos guia de Learning, ADR 0006 e três screenshots com índice atualizado. A lista exata está nos commits.
+- `frontend/src/domain/processes/{types,actions,state,queries,validation,scheduler,manager,lifecycle,computer,serialization}.ts`: contratos, regras, validação, composição, eventos e serialização.
+- `frontend/src/simulators/ComputerStore.ts` e `frontend/src/content/processScenarios.ts`: sessões e cenários por replay.
+- `frontend/src/features/processes/{ProcessManager,ProcessTree,ProcessTable,ProcessProperties,ProcessControls,ProcessCreate,ProcessTransitions,ComputerInspector,ProcessLearningLab}.tsx` e `frontend/src/app/processes.css`.
+- `frontend/src/content/learning/lessons/investigar-lentidao.json`.
+- `frontend/src/tests/processes.test.ts`, `processBoundaries.test.ts` e `ProcessUI.test.tsx` e `frontend/e2e/processes.spec.ts`.
+- `docs/architecture/process-manager.md`, `docs/architecture/decisions/0007-process-manager.md` e duas capturas em `docs/design/screenshots/processes-{light-1440,dark-360}.png`.
+
+Modificados: App, styles, Home, ConceptExperiment, catálogo/agregador e aula programas-e-processos; tipos/schema/testes de Learning e título do teste E2E de aulas; comentário do contrato Subsystem. Documentação: README, ROADMAP, STATE, índice de ADRs, overview/foundation/learning-platform, threat-model, strategy e índice das capturas. AGENTS/CLAUDE permanecem compatíveis e não precisaram ser alterados. Sem dependências novas, alteração de lockfile ou alteração do workflow CI existente. Os commits fornecem o inventário exato.
 
 ## 3. Decisões técnicas
 
-IDs/slugs estáveis, módulo, nível, duração opcional (nenhuma estimativa inventada), objetivos, pré-requisitos, 12 tipos de seção em ordem, referências específicas, experimentos e avaliações. Seis aulas em JSONs próprios; catálogo agrega dados sem UI. Diagrama e explicação partilham a mesma fonte. Glossário com 25 termos/aliases e busca sem diferença de acentos/maiúsculas.
+[ADR 0007](docs/architecture/decisions/0007-process-manager.md) e [contrato detalhado](docs/architecture/process-manager.md):
 
-Build chama content:check antes de gerar artefatos. O validador runtime verifica schema, unicidade, módulos, avaliações, diagramas, referências HTTPS, pré-requisitos sem ciclos e links/âncoras existentes via AST CommonMark. React Markdown ignora HTML e imagens embutidas, restringe URLs e não usa dangerouslySetInnerHTML/MDX/rehype-raw. unified/remark-parse são reutilizados na validação; lockfile atualizado. Sem backend/serviço externo.
+- Preservado relógio/SessionStore/export `kernellab.session` v1. Composição nova combina Snapshot do relógio, ProcessState, eventos globais e journal limitado. `kernellab.computer` v2 exporta config+ações; import reconstrói tudo por replay e só publica o resultado completo. Sem migração implícita ou snapshots serializados confiados.
+- Fachada `processManager` implementa Subsystem; domínio e stores sem React/DOM/host. Validação de ações desconhecidas/parâmetros e estados; candidato privado, invariantes e commit atômico. Snapshots profundamente congelados, referências anteriores preservadas, assinantes notificados só após sucesso. UI usa useSyncExternalStore; hooks guardam seleção/filtros/campos, sem duplicar regras.
+- Init PID 1/PPID 0 é protegido, bloqueado e não escalonado. Pai deve estar vivo; árvore não aceita alteração arbitrária de PPID. IDs monotônicos sem reutilização na execução. Reset começa nova execução explícita e reinicia identificadores, relógio e históricos.
+- Estado agregado considera threads próprias. Suspensão sobrepõe pronto/bloqueado; executando retoma pronto. Eventos durante suspensão liberam a espera sem retomar o processo. Término encerra todas as threads. Recursos do processo são compartilhados, sem inventar descritores ou alocações.
+- Zumbi é registro terminado não coletado, sem CPU. Órfão é filho vivo adotado pelo init após término do pai. Filhos já terminados também são reatribuídos para manter PPID válido, sem serem chamados de órfãos vivos. Espera pendente completa/coleta atomicamente com término; pai suspenso continua suspenso. Uma espera pendente por filho; chamadas concorrentes pelo mesmo status são rejeitadas. Init só coleta filhos já terminados explicitamente.
+- FIFO provisório não preemptivo por processo mantém a thread executando ou escolhe a primeira pronta. Prioridade é metadado; não há justiça garantida, bursts finitos, preempção ou scheduler completo. Memória é demanda declarada; etapa 08 deve compor alocação/release com criação/término atomicamente. Proprietário não implementa autorização.
+- Limites: 100 registros incluindo init/zumbis, 1000 nascimentos incluindo init, 8 threads/processo, 20.000 ações, até 10.000 ticks e eventos 1–1000 conforme config (UI: 200). Journal tem orçamento de export de 1 MiB UTF-8 verificado antes do commit; export aceito é reimportável. Eventos têm sequência/IDs determinísticos e retenção independente do journal.
+- Computador de processos fica em memória até recarregar, com export/import explícitos. Não alterada a persistência local v1 da fundação nem o progresso pessoal das aulas. Explorer continua trace educacional declarativo, sem integração fictícia a eventos do motor.
 
-Atividades embutidas são conceituais, identificadas e com futureIntegration obrigatório; não fingem um simulador de processos, RAM/swap, boot ou filesystem. Exemplos PID/PPID, programa/processo e estados têm limites em relação ao Linux explícitos; memória distingue reserva virtual, residência, RAM e swap. Experiências complementares abrem os recursos existentes, sem pontuar a visita.
+## 4. Inspeção e testes executados
 
-LearningStore e domínio de progresso registram última aula, seção escolhida, respostas, variantes e notas com chave/schema exclusivos v1. Snapshots congelados; leitura/escrita negada, quota, dados corrompidos e versão desconhecida têm fallback/aviso. A retomada é da seção marcada, não rastreamento de scroll. Conclusão é um registro pessoal: duas respostas corretas, comparação de duas condições e anotação de 20+ caracteres. Não certifica entendimento nem avalia semanticamente a anotação.
+Árvore inicial limpa; branch específica criada após ler regras, estado, roadmap, arquitetura/ADRs, código e testes. Reviews/comentários do PR #6 consultados via GitHub CLI, retornando listas vazias. Trabalho local pré-existente não foi sobrescrito.
 
-Rotas antigas preservadas; fichas do Explorer são identificadas como contexto e ligadas às aulas canônicas. AGENTS agora exige concluir as aulas associadas antes de fechar uma etapa de simulador; CLAUDE continua compatível por remeter integralmente a AGENTS.
+TDD: sete testes iniciais escritos antes dos módulos e execução vermelha pela ausência da implementação; depois aprovados. Testes de fronteira encontraram estado agregado inconsistente que o validador aceitava; invariantes reforçadas e teste passou. Acrescentados atomicidade, limites, imutabilidade, replay, espera suspensa e concorrência pelo mesmo status.
 
-## 4. Inspeção e validação executadas
+- `npm run check` em frontend: **aprovado**, incluindo ESLint, Prettier, typecheck da aplicação e domínio/stores sem DOM, **51 testes em 11 arquivos**, content:check e build Vite.
+- `content:check`, executado também pelo build: **sete aulas / 13 módulos válidos**, links internos, referências estruturadas e pré-requisitos verificados. Schema/testes rejeitam modelo funcional desconhecido e rótulo simulator sem adaptador suportado. HTML inseguro continua coberto pelas regressões.
+- `npm run test:e2e`: **39 aprovados** em Chromium/Firefox/WebKit; regressões completas de relógio, identidade, Explorer e Learning mais os novos fluxos de processos.
+- Após ajustes finais de controles/propriedades e explicação introdutória de FIFO/preempção, `npm run test:e2e -- processes.spec.ts`: **12 aprovados** nos três navegadores. O build foi regenerado para esta execução.
+- Cobertura nova: PID/PPID, árvore acíclica, estados proibidos, threads compartilhadas com estados próprios, no máximo uma execução/tick, bloqueio/despertar correspondente, suspensão/retomada, espera/coleta, status único por filho, adoção viva/zumbi, eventos ordenados/retidos, reset, isolamento, snapshots imutáveis, notificações só no commit, replay idêntico, versão desconhecida, JSON inválido, falha tardia atômica, teto de registros/ticks e orçamento UTF-8 de export reimportável.
+- E2E: criação com duas threads, árvore por teclado, árvore/tabela/propriedades sincronizadas, eventos errados/corretos, quatro cenários, filtros sem alterar CPU, suspensão permitindo progresso, inspeção da mesma sessão em outra rota, modo livre preservado, erro de import mantendo estado e experimento real da aula.
+- Axe: **zero violações** nos estados cobertos; regressões verificam pares de contraste e foco dos temas. Telas 360/768/1440 px em claro/escuro e reduced motion, sem overflow horizontal geral. Tabelas e timeline têm scroll próprio. Capturas reais finais inspecionadas e comparadas à referência da marca; controles redundantes de terminados removidos, status de saída exposto e capturas feitas no topo para preservar a posição da sidebar.
+- Instalação limpa via `git archive` do commit `6bafc21` em `/tmp/kernellab-process-clean-3f6w_vvr`, seguida de `npm ci --prefer-offline --no-fund --no-audit` e `npm run check`: **aprovada**, incluindo os mesmos 51 testes, validação de conteúdo e build. Não reutilizou node_modules/dist do projeto. A instalação exibiu o aviso de depreciação da versão ESLint já fixada no lockfile; atualizar ferramentas deve ser uma mudança própria.
+- `git diff --check`: aprovado; links Markdown locais verificados no encerramento.
 
-Árvore inicial limpa. Instruções, arquitetura/ADRs, conteúdo e componentes/testes anteriores inspecionados; comentários e reviews do PR #5 consultados via GitHub CLI retornaram listas vazias. Branch específica criada sem sobrescrever trabalho existente.
+Fontes reais consultadas/reaproveitadas das consultas desta data: wait(2), _exit(2), pthreads(7), getpid(2), proc_pid_stat(5), além das referências de fork/exec e namespaces já presentes na aula. Links/seções/datas aparecem nas aulas e guia. Texto e exemplos originais; regras simplificadas não são apresentadas como trace Linux real.
 
-TDD: testes de catálogo e progresso escritos primeiro; execuções iniciais falharam pela ausência de implementação. Depois passaram; foram ampliados para versões, ciclos, IDs duplicados, segurança de renderização e falhas de storage.
+Ambiente: Node 22 e bibliotecas dos browsers em diretórios temporários, sem instalar pacotes de sistema. Sandbox local falha antes dos comandos (`bwrap: Operation not permitted`), exigindo execução escalada autorizada para validar. CI existente executa os mesmos gates; execução remota não foi observada. Não houve push, PR, merge ou deploy nesta etapa.
 
-- `npm run check`: **aprovado**, incluindo ESLint, Prettier, typecheck da aplicação/domínio sem DOM, **32 testes em 8 arquivos**, content:check e build Vite.
-- `npm run content:check`: **aprovado** para seis aulas/13 módulos. Teste negativo real inseriu temporariamente um link inexistente em uma aula e confirmou exit code 1 com erro de link; original restaurado byte a byte antes da validação positiva/build/E2E.
-- `npm run test:e2e`: **27 aprovados** em Chromium/Firefox/WebKit, incluindo regressões de fundação/identidade/Explorer. Novos fluxos cobrem busca PT/EN, glossário, anterior/próxima, feedback errado/certo, comparação, anotação, registro insuficiente/suficiente, retomada após reload com foco na seção e 404.
-- Schema: tipos, links inexistentes, pré-requisito ausente/cíclico, versões, duplicação, referências inseguras e conteúdo incompleto testados. Progresso: retomada, respostas, requisitos de evidência, imutabilidade, dados corrompidos, versão desconhecida, quota/acesso negado e limpeza restrita à chave de aprendizagem.
-- Renderização segura: testes com HTML/script/iframe, imagem remota e URL javascript não criam elementos executáveis/imagens nem URL insegura. Atividades têm feedback causal por alternativa.
-- Axe: zero violações nas seis aulas cobertas e nos estados de atividade/retomada; regressões anteriores também aprovadas. Layout de leitura em 360/768/1440 px, claro/escuro e reduced motion verificados, sem overflow horizontal geral. Screenshots reais inspecionadas; ajustados contraste de placeholders, indicação da trilha ativa e agrupamento dos módulos planejados.
-- `npm audit`: zero vulnerabilidades reportadas após instalar as três dependências Markdown.
-- Instalação limpa dos arquivos commitados via git archive em /tmp/kernellab-learning-clean, seguida de npm ci e npm run check: **aprovados**, incluindo os mesmos 32 testes, validação de conteúdo e build.
-- Links Markdown locais e git diff --check verificados no encerramento; nenhum resultado de teste remoto presumido.
+## 5. Critérios de aceite atendidos
 
-Fontes reais consultadas: OSTEP introdução/capítulo 2; documentação do kernel sobre memória, EFI stub e init; man-pages PID namespaces, proc_pid_stat e syscalls; fontes de open/fork/execve/mmap também reaproveitadas das consultas do Explorer. URLs, seções, autores e data constam no conteúdo. Textos/exemplos originais, sem reprodução extensiva.
-
-Ambiente: Node 22 local temporário, browsers Playwright e bibliotecas WebKit temporárias conforme etapas anteriores; nenhum pacote do host alterado. Execução escalada por falha do sandbox antes dos comandos. CI existente executa o novo gate via build, mas CI remota não foi observada nesta entrega. Sem push, merge ou deploy.
-
-## 5. Critérios atendidos
-
-Catálogo independente da UI e validado no build, 13 módulos com publicação honesta, seis aulas iniciais completas com sequência pedagógica exigida, pré-requisitos e termos explicados, diagramas coerentes, exemplos PID/PPID/estados/RAM/swap/virtual/programa-processo, busca PT/EN, índice/glossário, atividades conceituais rotuladas e integração futura registrada, avaliações certas/erradas com feedback causal, retomada e navegação testadas. A regra de completar aulas de novos simuladores está permanente.
-
-A estrutura e o conteúdo foram revisados para uso introdutório. Não se afirma validação de compreensão com estudantes, que ainda não ocorreu.
+Ações produzem mudanças reais no motor; CPU, árvore, tabela, propriedades, filas e timeline concordam. Sessões livres isoladas e vistas integradas compartilham só o store explicitamente escolhido. Estados e transições são explícitos; pai/IDs/árvore e CPU única têm invariantes. Zumbi e órfão são explicados e demonstrados corretamente dentro das regras documentadas. Aulas associadas completas com experimento funcional, investigação aplicada e feedback causal. Código permanece estático, independente de backend/containers; ações simuladas não afetam o host. Gates locais executados, documentação de extensão/ADRs compatíveis e roadmap atualizado.
 
 ## 6. Limitações e pendências
 
-Ainda não há simuladores completos de processos, paginação ou boot; comparações são conceituais e experiências do Explorer são traces educacionais. Escalonamento, concorrência, arquivos, E/S, acesso, virtualização, programação de sistemas, administração e segurança completos permanecem planejados. Glossário e primeiras aulas introduzem esses termos apenas conforme necessário.
+Scheduler justo/preemptivo, bursts finitos e métricas de escalonamento ficam para 07-S. Memory Manager e alocação/liberação atômicas ficam para 08-M. Não há exec, sinais completos, descritores, filesystem ou autorização por proprietário. Init virtual não representa um serviço real nem adota regras completas de subreaper/namespaces. Coleta ao completar wait é uma simplificação explícita do momento de retorno Linux.
 
-Progresso pessoal é editável, local e pode ser perdido ao limpar armazenamento; não é certificação/sincronização. A anotação exige tamanho mínimo, não avaliação semântica. Não há migração de versões futuras. Retomada marca seção escolhida, não posição exata de scroll. Validação de links não verifica disponibilidade permanente de fontes externas nem substitui revisão técnica.
+Processos não persistem automaticamente ao recarregar; use export antes. Journal v2 assume a semântica FIFO atual: mudar política exige versão/migração explícita. Reset reinicia IDs em nova execução; IDs não são globais nem trilha forense. UI tem ticks manuais, sem prometer reprodução automática. Experimento da aula reinicia ao sair; anotações pessoais persistem separadamente e não são avaliação semântica.
 
-Pendente revisão pedagógica independente/com iniciantes, auditoria manual completa com leitor de tela, deploy/CI remota, assets finais/fontes da marca e licença do projeto. Markdown usa CommonMark, sem HTML bruto/imagens/MDX e sem suporte adicional a tabelas GFM.
+Build passa com aviso Vite de chunk JS acima de 500 kB (aproximadamente 512 kB minificado / 157 kB gzip); avaliar divisão por rotas antes de ampliar conteúdo. Replay é síncrono e limitado; considerar fatiamento/worker se limites crescerem. Sem alegação de medição de desempenho em aparelhos modestos.
 
-## 7. Riscos
+Permanecem pendentes revisão pedagógica com estudantes, auditoria completa com leitor de tela, assets finais/fontes da marca, licença escolhida pela autora e CI/deploy remotos. Nenhuma dependência nova foi adicionada; não se afirma novo audit remoto nesta etapa.
 
-Conteúdo estruturalmente válido pode estar pedagogicamente errado: revisão de fontes e causalidade continua necessária. Mudanças de IDs/gabaritos podem invalidar progresso antigo: planejar migração ao versionar. Confundir comparação com mecanismo Linux real é mitigado por rótulos e futureIntegration. Reutilizar HTML/URLs arbitrárias comprometeria a segurança: manter o renderer restrito e testes. Aumentar conteúdo exige vigiar tamanho do bundle e leitura mobile; nenhuma fonte externa ou serviço pago foi adicionado.
+## 7. Riscos identificados
 
-## 8. Commits
+Confundir FIFO didático com Linux real ou demanda com RAM usada: mitigado por rótulos, aula e limites explícitos. Tratar visibilidade como isolamento/autorização: atividade demonstra que filtro não altera motor, proprietário é metadado. Bloqueio e suspensão combinados podem gerar explicações erradas: retomada preserva causas e testes cobrem evento/término durante suspensão. Mudança futura de semântica pode invalidar replay/progresso: versionar e testar antes de substituir política. Crescimento de bundle/replay exige medir antes de ampliar limites. Testes estruturais não garantem qualidade pedagógica ou conformidade WCAG completa.
 
-`5f01a57` — feat: add validated learning catalog and six complete lessons.
+## 8. Commits realizados
 
-`8229f90` — feat: add learning reader exercises search and local progress.
-
-Commit documental: docs: document learning authoring evidence and validation (hash no git log e relatório final). Autoria da mantenedora, sem assinatura de assistente, selo de aplicativo ou coautoria.
+- `9a3b110` — feat: add deterministic virtual process manager and computer sessions.
+- `6bafc21` — feat: add process workspace and applied learning experiments.
+- Commit documental: `docs: document process semantics validation and visual evidence` (hash no git log e relatório final).
 
 ## 9. Próxima etapa recomendada
 
-Implementar o subsistema de processos/escalonamento com TDD e completar a integração das aulas correspondentes antes de encerrar sua etapa. Depois ampliar memória com paginação testada, mantendo origem/proveniência explícitas e as atividades conceituais como opção didática. Validar a trilha com iniciantes antes de afirmar eficácia pedagógica.
+07-S: especificar FCFS/Round Robin, preempção, escolha de threads, desempates, bursts e métricas com oráculos independentes; versionar replay e completar aulas de escalonamento antes de encerrar. Depois 08-M: alocação/liberação atômicas, distinguindo demanda de residência/uso. Validar as aulas e investigação com iniciantes antes de afirmar eficácia pedagógica.
