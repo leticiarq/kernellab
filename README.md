@@ -6,9 +6,9 @@ Plataforma educacional em planejamento para aprender o funcionamento interno dos
 
 ## Estado real
 
-Esta entrega contém somente planejamento e instruções permanentes. Não há aplicação, dependências, comandos de instalação, backend ou testes de produto implementados. As versões e tecnologias abaixo são propostas de implementação, não funcionalidades disponíveis.
+A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os oito módulos educacionais completos permanecem planejados.
 
-A primeira aplicação será estática: React, TypeScript, Vite e CSS, sem backend, containers, VMs, contas ou serviços pagos. React Flow, D3 e xterm.js só serão incorporados quando uma necessidade verificável justificar o custo. Python/FastAPI, SQLite e execução isolada de C pertencem a fases futuras.
+A aplicação é estática: React, TypeScript, Vite e CSS, sem backend, containers, VMs, contas ou serviços pagos. React Flow, D3 e xterm.js só serão incorporados quando uma necessidade verificável justificar o custo. Python/FastAPI, SQLite e execução isolada de C pertencem a fases futuras.
 
 ## Documentação
 
@@ -39,3 +39,34 @@ Usaremos explicações e exemplos originais, com indicação da edição, capít
 - [MITRE ATT&CK](https://attack.mitre.org/), exclusivamente para contextualizar evidências, detecção e mitigação defensivas.
 
 Os links são pontos de partida bibliográficos; cada unidade deverá registrar fontes específicas e data de revisão. Um simulador didático não representa automaticamente a implementação de uma versão real do Linux.
+
+## Executar a fundação
+
+Pré-requisitos: Node.js 22.12 ou superior e npm (CI usa Node 22). Após clonar o repositório e entrar na raiz:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Abra o endereço local informado pelo Vite. Para verificar a entrega:
+
+```sh
+npm run check
+npx playwright install --with-deps chromium firefox webkit
+npm run test:e2e
+```
+
+`check` executa ESLint, Prettier, TypeScript (incluindo domínio sem DOM), Vitest/Testing Library e build. `npm run format` aplica formatação; `npm test` executa testes unitários/integração. A instalação dos browsers é necessária apenas para E2E; em Linux pode exigir permissão administrativa para dependências do sistema.
+
+```sh
+npm run build
+npm run preview
+```
+
+`dist/` contém somente arquivos estáticos. Hospedagem alvo: GitHub Pages em `/kernellab/`, sem workflow de deploy nesta etapa. Assets relativos (`base: './'`) e hash routes dispensam rewrites: `/kernellab/#/foundation`. O E2E serve o build com esse prefixo. Preview/dev são servidores locais de arquivos, não backend da aplicação; não há containers nem API necessária em produção. Abrir `index.html` via `file://` não é o modo suportado.
+
+A demonstração permite criar sessões, inspecionar configuração, avançar ticks, comparar duas vistas da mesma sessão e uma independente, reiniciar e reproduzir. Em “Exportação e persistência local”, o JSON pode ser exportado para o campo e importado por confirmação explícita; salvar/restaurar usa apenas `localStorage`. Storage bloqueado ou cheio produz erro e mantém a sessão em memória. Dados salvos não restauram automaticamente ao recarregar.
+
+Veja [o contrato e guia de extensão](docs/architecture/foundation.md) antes de adicionar subsistemas.

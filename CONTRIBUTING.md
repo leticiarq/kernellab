@@ -12,7 +12,7 @@ O projeto está em planejamento. Comece por [AGENTS.md](AGENTS.md), [estado](STA
 6. Atualize conteúdo, referências, ROADMAP.md e STATE.md. Faça commits pequenos com descrição concreta em português ou inglês, mantendo consistência na etapa.
 7. Abra PR com problema, comportamento resultante, requisitos atendidos, validação, riscos e limitações. Não faça merge automático nem force push.
 
-Não há scripts de desenvolvimento nesta etapa. Os comandos oficiais serão documentados junto com o scaffold; não presuma que `npm test` já existe. Mudanças puramente documentais exigem revisão de links, consistência, diff e exemplos, não testes fictícios de produto.
+Os comandos oficiais do frontend estão no [README](README.md): use Node 22.12+, `npm ci` e `npm run check` em `frontend/`, seguido dos E2E. Mudanças puramente documentais exigem revisão de links, consistência, diff e exemplos, não testes fictícios de produto.
 
 ## Conteúdo e interface
 

@@ -2,7 +2,7 @@
 
 ## Escopo e suporte
 
-KernelLab ainda não tem versão executável ou versão suportada em produção. As fases estáticas terão simulações locais e dados sintéticos. O [modelo de ameaças](docs/security/threat-model.md) define fronteiras e controles propostos; sua existência não comprova implementação desses controles.
+KernelLab tem uma fundação estática executável de relógio lógico e sessões, ainda sem versão suportada em produção. O estado é simulado localmente e não acessa o kernel do hospedeiro. O [modelo de ameaças](docs/security/threat-model.md) define fronteiras e controles propostos; sua existência não comprova implementação desses controles.
 
 ## Comunicação responsável
 

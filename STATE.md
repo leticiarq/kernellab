@@ -1,49 +1,61 @@
 # Estado do KernelLab
 
-Atualização: 2026-12-28. Etapa: PROMPT 00/01, contextualização e planejamento. Branch: `docs/01-project-planning`. Base inspecionada: `main`, commit `b2bfced` (`Initial commit`). Não há aplicação implementada.
+Atualização: 2026-12-28. Etapa: 02 / v0.1 — fundação. Branch: `feat/02-project-foundation`. Base local: `af8bcd8`, com documentação da etapa 01. Implementação concluída e validada localmente; CI remota não executada nesta entrega.
 
 ## 1. Resumo
 
-Preparadas instruções permanentes e documentação inicial completa para uma plataforma educacional interativa estática. Planejados oito módulos, requisitos, personas, jornadas, modelo educacional, arquitetura, simuladores, testes, acessibilidade, ameaças e limites de laboratório. Nenhuma funcionalidade, dependência ou serviço foi implementado.
+Frontend modular React/TypeScript/Vite estático, hash routes, 404, recuperação de erros, relógio lógico determinístico, eventos sequenciais, SessionStore/SessionScope, persistência opcional e demonstração vertical com vistas integradas e sessão independente. Processos, memória, arquivos, permissões e escalonamento têm contratos de extensão, não algoritmos implementados.
 
-## 2. Arquivos
+## 2. Arquivos criados e modificados
 
-Modificado: README.md.
+Criados: `.gitignore`, `.github/workflows/ci.yml`, scaffold/configurações/lockfile em `frontend/`; arquivos de código e testes em `frontend/src/{app,components,features,domain,simulators,visualizations,content,services,tests}`; E2E em `frontend/e2e`; `docs/architecture/foundation.md` e ADR 0003. O commit de implementação contém 30 arquivos novos.
 
-Criados: AGENTS.md, CLAUDE.md, ROADMAP.md, STATE.md, CONTRIBUTING.md, SECURITY.md; docs/product/{vision,requirements,user-journeys,content-model}.md; docs/architecture/overview.md; docs/architecture/decisions/{README,0001-static-simulation,0002-license-pending}.md; docs/security/threat-model.md; docs/testing/strategy.md. Total: 17 documentos, sendo 16 novos.
+Atualizados: README.md, CONTRIBUTING.md, SECURITY.md, ROADMAP.md, STATE.md, docs/architecture/overview.md, docs/architecture/decisions/README.md e docs/testing/strategy.md.
 
 ## 3. Decisões técnicas
 
-Aplicação estática React/TypeScript/Vite com CSS inicialmente, sem infraestrutura obrigatória; hash routes para hosts simples. Motores puros determinísticos, estado e apresentação separados. Primeira fatia de processos FCFS/RR, seguida por progresso/desafios, memória/permissões e investigação. Persistência local com fallback e contratos versionados. Dependências visuais opcionais. Backend, SQLite e execução real de C exigem etapa e análise próprias.
+Motores TypeScript independentes de React, DOM, rede e storage, verificados por compilação separada sem DOM e lint. Snapshots recursivamente congelados; React assina o store com useSyncExternalStore, sem segundo estado de negócio. Resultados discriminados; ação desconhecida é erro. Timer automático não foi adicionado.
 
-Licença permanece pendente da autora; MIT, Apache-2.0 e GPLv3 comparadas com fontes primárias, sem arquivo LICENSE adotado.
+SessionScope explicita identidade compartilhada; sessões independentes não usam singleton. Clock até 10.000, retenção configurável até 1.000 eventos (100 na UI); imports JSON schema `kernellab.session` v1 até 1 MiB UTF-8. Replay v1 valida ações e reconstrói a janela final de ticks uma vez; não é log genérico de subsistemas futuros. IDs estáveis por cenário/seq são reutilizados após reset.
 
-## 4. Inspeção e validação
+GitHub Pages em `/kernellab/` é o alvo estático, com hash routes e assets relativos, sem deploy. Router pequeno para duas rotas e 404. Sem biblioteca de estado ou diagramas desnecessária. Ferramentas finais: React 19, Vite 8, Vitest 5, TypeScript 5; Node 22.12+ documentado. Lockfile versiona a instalação. Guia de extensão e consequências na ADR 0003.
 
-Inspeção inicial: somente README.md de 11 bytes, árvore limpa, branch main e um commit. Nenhum código, teste, arquitetura ou instrução permanente anterior encontrado. Consulta ao GitHub por PRs de leticiarq/kernellab retornou lista vazia; não havia comentários de revisão disponíveis nessa consulta.
+## 4. Verificações executadas e resultados
 
-Validação documental executada com Python: presença dos 17 arquivos, links Markdown locais, cercas de código balanceadas, três diagramas Mermaid e nomes dos oito módulos. Resultado: aprovado para os 17 documentos, sem links locais ausentes; três blocos Mermaid encontrados. `git diff --check` executado sem erros de whitespace. Revisão humana do texto realizada pelo agente quanto a escopo, limites e rastreabilidade. Diagramas revisados em código-fonte; renderização Mermaid não executada. Links externos não foram todos verificados; fontes das três licenças e WCAG consultadas pela web, usando OSI para GPLv3 após indisponibilidade do endereço GNU.
+Inspeção inicial: documentação existente, árvore limpa e nenhum código/teste prévio. Comentários e revisões do PR #2 consultados via GitHub CLI: listas vazias. Nenhuma atribuição de conector ou coautoria foi adicionada aos commits.
 
-Testes unitários, integração, E2E, lint de aplicação, type checking, build, auditoria de acessibilidade e testes responsivos: **não executados / não aplicáveis nesta etapa**, pois não existem aplicação, configuração ou suítes. A estratégia futura não é evidência de aprovação.
+- TDD: testes do motor escritos antes da implementação; primeira execução falhou por import ausente. Depois de implementado, os testes passaram; regressões adicionais cobrem os limites.
+- `npm run check` em frontend com Node 22 temporário: **aprovado**. Inclui ESLint, Prettier, typecheck da aplicação e domínio sem DOM, 13 testes Vitest/Testing Library em 3 arquivos e build Vite.
+- Testes cobrem ticks determinísticos, IDs/ordem/retenção, configuração/estado inválidos, ações desconhecidas, limites, reset, subscribe/unsubscribe, escopos integrados e independentes, imutabilidade, replay, falha atômica, schema/versão, importação malformada e persistência com acesso negado/quota/dados corrompidos. Integração React comprova avanço compartilhado, reset e replay.
+- `npm run test:e2e`: **3 aprovados**, Chromium, Firefox e WebKit. Testa build estático sob `/kernellab/`, navegação, reload direto no hash, isolamento, botão via Enter, 404 e recuperação. Verifica 360/768/1280 CSS px sem overflow da página e presença do controle principal. Axe na fundação: zero violações retornadas nos três browsers.
+- Instalação limpa: `git archive HEAD frontend` extraído em `/tmp/kernellab-foundation-clean`, seguido de `npm ci` e `npm run check`: **aprovados**, incluindo os mesmos 13 testes e build. Não depende de arquivos locais não commitados.
+- `npm audit`: **zero vulnerabilidades** na instalação final. Versões iniciais de ferramentas tinham alertas e foram substituídas antes da entrega; ESLint 9 emite aviso de versão fora de suporte, sem advisory reportado nesta auditoria.
+- `git diff --check`, verificação de links Markdown locais e revisão dos documentos: executadas na conclusão; resultado registrado pelo relatório final/commit.
 
-O executor em sandbox falhou antes de iniciar comandos (`bwrap: loopback: Failed RTM_NEWADDR`). Leituras, escrita documental e operações Git foram realizadas por execução com escalonamento autorizado. Não houve alteração fora do escopo nem comandos destrutivos.
+Ambiente: hospedeiro Node 20.20.2; Node 22 instalado somente em `/tmp/kernellab-tools` para as verificações. WebKit inicialmente não iniciou por falta de bibliotecas. Pacotes libevent, libavif, libgav1 e libyuv foram extraídos em `/tmp/kernellab-browser-libs`, sem instalar pacotes no hospedeiro. Como o launcher substitui LD_LIBRARY_PATH, a execução final usou LD_PRELOAD com as quatro bibliotecas temporárias; os três browsers passaram. No clone comum/CI, o comando documentado `npx playwright install --with-deps chromium firefox webkit` fornece as dependências usuais. O workflow tem permissões somente de leitura, Actions fixadas por SHA e Node 22.
 
-## 5. Critérios atendidos
+O sandbox continuou falhando antes de executar comandos; operações foram realizadas por escalonamento autorizado. Nenhum comando destrutivo, alteração de configuração do host, push, merge ou deploy nesta etapa.
 
-Documentos solicitados preparados; instruções em AGENTS com CLAUDE compatível; visão, público, problemas, escopo, requisitos, personas, jornadas e casos de uso definidos. Oito módulos organizados. Arquitetura/navegação/fluxo educacional com Mermaid. Contrato de conteúdo, estratégia de simulação/TDD, testes/acessibilidade, modelo de ameaças e limites explícitos. Versões incrementais com gates verificáveis. Licença registrada como pendente. ROADMAP e STATE atualizados. Sem funcionalidades implementadas.
+## 5. Critérios de aceite atendidos
+
+Estrutura modular solicitada, domínio independente de UI/APIs, roteamento estático e 404, tratamento de erros, ferramentas e lockfile, contratos e validação, relógio/eventos, sessions/store/subscriptions, reset, export/import versionados e atômicos, cópias imutáveis, persistência com tratamento de falhas, pontos de extensão, fluxo vertical com isolamento demonstrável, limites explícitos, passo a passo e replay. Comandos documentados executam a partir de instalação limpa; gates locais e matriz E2E aprovados.
 
 ## 6. Limitações e pendências
 
-Personas e critérios de desempenho ainda são hipóteses a validar. Documentação não comprova implementação de controles. Escolher licença com a autora, verificar canal privado de segurança, escolher hospedagem e validar cabeçalhos. Renderizar diagramas em ambiente com suporte Mermaid e revisar referências específicas ao produzir cada unidade. Nenhuma publicação ou push nesta etapa.
+Não há execução de algoritmos completos, terminal, API, containers, monitoramento real, tempo físico ou plugins. Progresso educacional e importação de relatórios do sistema são futuros. Reset recria IDs e exportação v1 permite reconstruir somente ticks. Storage é opcional e restaurado apenas sob ação explícita; não é certificação nem sincronização.
 
-## 7. Riscos
+CI está configurada, mas ainda precisa rodar no GitHub após publicação da branch. Não foram realizados deploy real, revisão com leitor de tela, auditoria completa WCAG/zoom 400% ou benchmark dos futuros simuladores. Axe e teste de Enter não equivalem a certificação de acessibilidade. Licença segue pendente da autora; canal privado de segurança e cabeçalhos da hospedagem ainda precisam de verificação.
 
-Confundir simulação com Linux real; expansão excessiva do escopo; dependências desnecessárias; importações maliciosas; perda/adulteração do progresso local; barreiras em visualizações; contribuição/distribuição com licença indefinida. Mitigações e gates constam na arquitetura, roadmap e modelo de ameaças.
+## 7. Riscos identificados
+
+Ampliação de ações exige versionar schema/replay e conservar atomicidade entre subsistemas. Dados locais são editáveis/perdíveis e não confiáveis para certificação. O contrato Subsystem é ponto de extensão, ainda sem registro/execução dinâmica. Retenção limitada não deve ser interpretada como log de auditoria completo. Bibliotecas de desenvolvimento devem ser reavaliadas antes de publicação; considerar atualizar ESLint numa etapa de manutenção compatível. Menor privilégio e ausência de execução real permanecem requisitos.
 
 ## 8. Commits
 
-Etapa organizada em dois commits locais descritivos: `docs: define permanent KernelLab project instructions` e `docs: plan KernelLab product architecture and delivery`. Os hashes finais devem ser consultados em `git log` e no relatório de entrega, evitando autorreferência do hash neste arquivo. Sem merge ou push.
+`69b32f7` — feat: add static frontend and deterministic session kernel.
+
+Segundo commit da etapa: `docs: document foundation contracts validation and next steps` (hash consultável em git log, sem autorreferência). Sem assinatura de assistente ou trailer de coautoria.
 
 ## 9. Próxima etapa recomendada
 
-Etapa 02 / v0.1: fundação React/TypeScript/Vite, navegação acessível, contratos de conteúdo e motor, CI mínima. Requer solicitação de implementação; não foi iniciada nesta entrega.
+Etapa 03 / v0.2: primeira fatia educacional de estados de processo e FCFS/RR, com especificação de subsistemas, oráculos e TDD antes de ampliar motor, exportação e UI. Preservar a fundação estática e revisar o formato de replay antes de introduzir ações distintas de tick.
