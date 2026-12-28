@@ -40,8 +40,8 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
           <a href="#/explorer">
             <Icon name="layers" />
             <h3>Explorar</h3>
-            <p>Inspecione o estado e as conexões entre sessões.</p>
-            <span>Explorar sessões →</span>
+            <p>Acompanhe operações entre aplicação, kernel e hardware.</p>
+            <span>Abrir OS Explorer →</span>
           </a>
           <a href="#/foundation">
             <Icon name="play" />
@@ -95,6 +95,18 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
           </a>
         </div>
       </section>
+      <section className="available">
+        <div>
+          <h2>OS Explorer</h2>
+          <p>
+            Operações, fronteiras user/kernel e falhas em traces educacionais
+            selecionáveis.
+          </p>
+        </div>
+        <a className="button secondary" href="#/explorer">
+          Explorar arquitetura
+        </a>
+      </section>
       <details className="planned">
         <summary>Conheça os módulos planejados</summary>
         <p>
@@ -102,12 +114,14 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
           etapas.
         </p>
         <ul className="modules">
-          {modules.map((name) => (
-            <li key={name}>
-              {name}
-              <span>Planejado</span>
-            </li>
-          ))}
+          {modules
+            .filter((name) => name !== 'OS Explorer')
+            .map((name) => (
+              <li key={name}>
+                {name}
+                <span>Planejado</span>
+              </li>
+            ))}
         </ul>
       </details>
     </>

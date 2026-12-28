@@ -13,3 +13,12 @@ Inspeção: comparadas com [KernelLab.png](../reference/KernelLab.png). Mantêm 
 Diferenças intencionais/pendentes: wordmark textual temporário em vez do símbolo oficial; Georgia/Arial/monospace quando as fontes originais não estão instaladas; tokens de texto ajustados para contraste; padrões futuros identificados como exemplos. Não são mocks nem alegação de fidelidade vetorial.
 
 Para reproduzir: `cd frontend`, `npm ci`, `npx playwright install --with-deps chromium firefox webkit`, `npm run test:e2e`. As capturas geradas ficam em `frontend/test-results`, ignorado pelo Git. Somente esta seleção é versionada. A matriz também verifica 768 px, ambos os temas e três browsers.
+
+## OS Architecture Explorer
+
+Capturas reais da etapa 04-E, inspecionadas em 2026-12-28:
+
+- [Explorador claro, 1440 px](explorer-light-1440.png).
+- [Explorador escuro, 360 px](explorer-dark-360.png).
+
+A matriz também gera 768 px e as combinações dos dois temas. Verificados diagrama selecionável, parâmetros, detalhes e ausência de overflow da página. A seleção usa texto e contorno; destaque da etapa usa texto e borda. Ajustados rótulos de parâmetros, acesso por teclado à timeline e herança de scroll no fluxo de boot. Traces são educacionais e não mostram execução Linux real.

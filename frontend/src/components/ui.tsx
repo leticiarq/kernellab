@@ -53,7 +53,9 @@ export function EmptyState({
 }
 export function Tabs({
   items,
+  label = 'Exemplos de interface',
 }: {
+  label?: string;
   items: { label: string; content: ReactNode }[];
 }) {
   const [active, setActive] = useState(0);
@@ -61,7 +63,7 @@ export function Tabs({
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="Exemplos de interface">
+      <div className="tabs" role="tablist" aria-label={label}>
         {items.map((item, index) => (
           <button
             key={item.label}
