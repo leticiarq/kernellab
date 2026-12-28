@@ -6,5 +6,6 @@
 | [0002](0002-license-pending.md) | Pendente da autora | Licenciamento de código, conteúdo e contribuições |
 | [0003](0003-foundation.md) | Implementada | Fundação de sessões, relógio e replay v1 |
 | [0004](0004-visual-identity.md) | Implementada com assets pendentes | Tokens de marca, padrões acessíveis e fallback local |
+| [0005](0005-os-explorer.md) | Implementada | Player e cenários educacionais do OS Explorer |
 
 Novas ADRs devem registrar contexto, alternativas, decisão, consequências, estado e data. Revisões preservam o histórico e apontam eventual substituição. Aceita para planejamento não significa implementada.

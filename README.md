@@ -74,3 +74,9 @@ Veja [o contrato e guia de extensão](docs/architecture/foundation.md) antes de 
 ## Identidade e galeria
 
 A interface segue a [referência visual e regras da marca](docs/design/identity.md), com temas claro/escuro, navegação responsiva e galeria em `/#/design-system`. A aula introdutória está em `/#/learning/clock`; exploração em `/#/explorer`. Logo/favicons oficiais isolados e arquivos licenciados das fontes ainda são necessários: o wordmark é temporário e as fontes têm fallback local, sem serviços externos.
+
+## OS Architecture Explorer
+
+Abra `/#/explorer` para acompanhar oito operações entre aplicação e hardware em traces educacionais declarativos. Selecione componentes sem executar, abra suas aulas, compare arquiteturas e boot, altere condição/cache/quantidade e use reproduzir/pausar/passo/voltar/reset/velocidade. Arquivo ausente e acesso negado interrompem o caminho no ponto previsto pelo modelo. Os controles não executam syscalls nem acessam o host.
+
+A demonstração anterior de sessões permanece em `/#/foundation`. [Contrato, limites, fontes e extensão futura](docs/architecture/os-explorer.md). Testes continuam nos comandos `npm run check` e `npm run test:e2e` em frontend.
