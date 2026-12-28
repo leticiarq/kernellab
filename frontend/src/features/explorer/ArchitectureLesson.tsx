@@ -1,12 +1,31 @@
+import catalog from '../../content/learning/catalog';
 import { getNode } from '../../content/architectureNodes';
 import { Alert } from '../../components/ui';
 import type { NodeId } from '../../domain/architecture/types';
 export function ArchitectureLesson({ id }: { id: NodeId }) {
   const node = getNode(id);
+  const associated = catalog.lessons.find(
+    (l) =>
+      l.id ===
+      (['memory', 'ram'].includes(id)
+        ? 'os.memoria'
+        : id === 'processes'
+          ? 'os.processos'
+          : id === 'syscalls' || id === 'kernel'
+            ? 'os.syscalls'
+            : 'os.arquitetura'),
+  );
   return (
     <>
-      <p className="eyebrow">Aprender / Arquitetura do SO</p>
+      <p className="eyebrow">Ficha de conceito / OS Explorer</p>
       <h1>{node.label}</h1>
+      <p>
+        Esta ficha é uma referência contextual. A aula estruturada associada
+        está na trilha Learning.
+      </p>
+      <a className="button primary" href={`#/learning/${associated!.slug}`}>
+        Estudar aula associada
+      </a>
       <article className="reading">
         <h2>O conceito e a responsabilidade</h2>
         <p>{node.what}</p>

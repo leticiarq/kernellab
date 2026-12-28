@@ -1,3 +1,5 @@
+import { LearningResume } from './learning/LearningResume';
+import type { LearningStore } from '../services/LearningStore';
 import { useState } from 'react';
 import { modules } from '../content/modules';
 import { useSession } from '../services/useSession';
@@ -6,7 +8,13 @@ import { persistence } from '../services/persistence';
 import { SessionStore } from '../simulators/SessionStore';
 import { Icon } from '../components/Icon';
 import { Alert, Button } from '../components/ui';
-export function Home({ sessions }: { sessions: DemoSessions }) {
+export function Home({
+  sessions,
+  learning,
+}: {
+  sessions: DemoSessions;
+  learning: LearningStore;
+}) {
   const current = useSession(sessions.a);
   const [message, setMessage] = useState('');
   const [saved] = useState(() => {
@@ -31,11 +39,11 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
       <section aria-labelledby="paths">
         <h2 id="paths">Por onde você quer começar?</h2>
         <div className="paths">
-          <a href="#/learning/clock">
+          <a href="#/learning">
             <Icon name="book" />
             <h3>Aprender</h3>
-            <p>Entenda o relógio lógico e prepare sua primeira hipótese.</p>
-            <span>O tempo de um modelo →</span>
+            <p>Siga aulas com conceitos, comparações e atividades.</p>
+            <span>Abrir trilha de aprendizagem →</span>
           </a>
           <a href="#/explorer">
             <Icon name="layers" />
@@ -51,6 +59,7 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
           </a>
         </div>
       </section>
+      <LearningResume store={learning} />
       {(current.clock > 0 || saved) && (
         <section className="resume">
           <h2>Retomar sua experiência</h2>
@@ -115,7 +124,7 @@ export function Home({ sessions }: { sessions: DemoSessions }) {
         </p>
         <ul className="modules">
           {modules
-            .filter((name) => name !== 'OS Explorer')
+            .filter((name) => name !== 'OS Explorer' && name !== 'Learning')
             .map((name) => (
               <li key={name}>
                 {name}
