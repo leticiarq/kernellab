@@ -1,141 +1,140 @@
-* {
-  box-sizing: border-box;
-}
-:root {
-  font-family: system-ui, sans-serif;
-  color: #e6edf5;
-  background: #101822;
-  line-height: 1.6;
-}
-body {
-  margin: 0;
-}
-header,
-main,
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './primitives.css';
+@import './experiences.css';
 footer {
-  max-width: 1200px;
-  margin: auto;
-  padding: 1.5rem;
-}
-header {
-  border-bottom: 1px solid #526174;
-}
-.brand {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #e6edf5;
-}
-a {
-  color: #8ae4c7;
-}
-nav,
-.actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-h1 {
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  line-height: 1.2;
-  max-width: 24ch;
-}
-h2 {
-  font-size: 1.3rem;
-}
-.eyebrow {
-  color: #8ae4c7;
-}
-.cta,
-button {
-  display: inline-block;
-  border: 1px solid #8ae4c7;
-  background: #8ae4c7;
-  color: #101822;
-  border-radius: 0.4rem;
-  padding: 0.65rem 0.9rem;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-.cta {
-  margin: 1rem 0;
-}
-.modules {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 1rem;
-}
-.modules li,
-.panel {
-  border: 1px solid #526174;
-  border-radius: 0.6rem;
-  padding: 1rem;
-  background: #182432;
-}
-.modules span {
-  display: block;
-  color: #bdc9d8;
-}
-.sessions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 1rem;
-}
-.panel {
-  min-width: 0;
-}
-.actions {
-  margin: 1rem 0;
-}
-button {
-  font-size: 0.9rem;
-}
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 8rem;
-  background: #101822;
-  color: #e6edf5;
-  border: 1px solid #8ae4c7;
-  font: inherit;
-}
-summary {
-  cursor: pointer;
-  min-height: 2rem;
-}
-li,
-dd {
-  overflow-wrap: anywhere;
-}
-dd {
-  margin-left: 1rem;
-}
-:focus-visible {
-  outline: 3px solid #ffda85;
-  outline-offset: 4px;
+  margin: var(--space-5) var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-small);
+  color: var(--muted);
 }
 .skip {
-  position: absolute;
-  left: 1rem;
+  position: fixed;
   top: -10rem;
-  background: #101822;
-  padding: 1rem;
+  left: 1rem;
+  background: var(--surface-raised);
+  padding: var(--space-4);
+  z-index: 50;
 }
 .skip:focus {
-  top: 0;
+  top: 1rem;
 }
-footer {
-  border-top: 1px solid #526174;
-  color: #bdc9d8;
+.mobile-menu {
+  display: none;
 }
-ol {
-  max-height: 16rem;
-  overflow: auto;
+@media (min-width: 1600px) {
+  main {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 1100px) {
+  .paths {
+    gap: var(--space-3);
+  }
+  .paths > a {
+    padding: var(--space-4);
+  }
+  main {
+    padding: var(--space-6);
+  }
+  .topbar {
+    padding-inline: var(--space-6);
+  }
+  .available {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .lab-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .app-shell {
+    display: block;
+  }
+  .sidebar {
+    position: relative;
+    height: auto;
+    padding: var(--space-3) var(--space-5);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .brand {
+    padding-left: 0;
+  }
+  .sidebar-caption,
+  .sidebar-note {
+    display: none;
+  }
+  .mobile-menu {
+    display: inline-flex;
+  }
+  .sidebar nav {
+    display: none;
+    grid-column: 1/-1;
+    padding-bottom: var(--space-3);
+  }
+  .sidebar.is-open nav {
+    display: grid;
+  }
+  .topbar {
+    padding: var(--space-3) var(--space-5);
+    min-height: 65px;
+  }
+  .theme-toggle span {
+    display: none;
+  }
+  main {
+    padding: var(--space-5);
+  }
+  .hero {
+    padding-top: var(--space-4);
+  }
+  .paths {
+    grid-template-columns: 1fr;
+  }
+  .paths > a {
+    padding: var(--space-5);
+  }
+  .paths .icon {
+    margin-bottom: var(--space-3);
+  }
+  .lesson-layout,
+  .pattern-preview .lesson-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+  .lesson-index nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sessions {
+    grid-template-columns: 1fr;
+  }
+  .technical-diagram {
+    padding: var(--space-4);
+  }
+  footer {
+    margin-inline: var(--space-5);
+  }
+  .terminal {
+    resize: none;
+  }
+  .terminal-input > span {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

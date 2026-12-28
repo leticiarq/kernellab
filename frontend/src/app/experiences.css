@@ -1,0 +1,323 @@
+.hero {
+  padding: var(--space-6) 0 var(--space-5);
+}
+.hero h1 {
+  max-width: 24ch;
+}
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.paths > a {
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface-raised);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.paths .icon {
+  color: var(--accent);
+  margin-bottom: var(--space-5);
+  width: 26px;
+  height: 26px;
+}
+.paths h3 {
+  font: 500 1.65rem/1.2 var(--font-editorial);
+}
+.paths p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.paths a > span {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  font-size: 0.8125rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+.available,
+.resume {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+.available {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+.available p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+.planned {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+}
+summary {
+  min-height: 44px;
+  padding: 0.5rem 0;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.modules {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+.modules li {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.modules li span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.panel {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel h2 {
+  font-size: 1.6rem;
+  margin-top: 0;
+}
+.sessions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-4);
+}
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: var(--space-4) 0;
+}
+.panel output {
+  font-family: var(--font-code);
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+.panel p,
+.panel dl {
+  font-size: 0.875rem;
+}
+.panel ol {
+  max-height: 14rem;
+  overflow: auto;
+  padding-left: 1.5rem;
+  font: 0.8125rem/1.8 var(--font-code);
+}
+.panel li {
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: var(--space-4) 0;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-raised);
+  color: var(--text);
+  border-radius: var(--radius-small);
+  padding: 0.6rem 0.75rem;
+  margin-top: var(--space-2);
+}
+select {
+  max-width: 18rem;
+}
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.technical-diagram {
+  background: var(--surface-raised);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin: var(--space-5) 0;
+}
+.diagram-scroll {
+  overflow-x: auto;
+}
+.technical-diagram svg {
+  display: block;
+  min-width: 540px;
+  width: 100%;
+  max-height: 200px;
+}
+.technical-diagram rect {
+  fill: var(--diagram-idle);
+  stroke: var(--border-control);
+  stroke-width: 1.5;
+}
+.technical-diagram .diagram-core {
+  fill: var(--diagram-core);
+  stroke: var(--diagram-core);
+}
+.technical-diagram text {
+  text-anchor: middle;
+  fill: var(--text);
+  font: 14px var(--font-ui);
+}
+.technical-diagram .core-text {
+  fill: var(--diagram-text);
+}
+.diagram-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.diagram-node {
+  fill: var(--accent);
+}
+figcaption {
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin-top: var(--space-4);
+}
+.terminal {
+  background: var(--terminal);
+  color: var(--terminal-text);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  margin: var(--space-5) 0;
+  min-height: 260px;
+  max-height: 650px;
+  overflow: auto;
+  resize: vertical;
+  font-size: 0.8125rem;
+}
+.terminal-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.terminal-heading span {
+  color: var(--signal);
+}
+.terminal p {
+  color: var(--terminal-muted);
+}
+.terminal pre {
+  min-height: 3rem;
+}
+.terminal-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.terminal-input input {
+  flex: 1;
+  min-width: 100px;
+  margin: 0;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  border-color: var(--terminal-muted);
+}
+.terminal input:focus-visible {
+  outline-color: var(--rose);
+}
+.terminal form label {
+  margin-bottom: var(--space-2);
+}
+.terminal button {
+  background: var(--rose);
+  color: var(--terminal);
+  border-color: var(--rose);
+}
+.lesson-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-7);
+  margin-top: var(--space-6);
+}
+.lesson-index {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+.lesson-index h2 {
+  font: 600 0.875rem var(--font-ui);
+  margin-top: 0;
+}
+.lesson-index nav {
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+.reading {
+  max-width: 72ch;
+}
+.reading section {
+  margin-bottom: var(--space-7);
+}
+.reading h3 {
+  margin-top: var(--space-5);
+}
+.model-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  background: var(--surface-soft);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  margin: var(--space-5) 0;
+}
+.lab-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.lab-layout aside button {
+  margin-top: var(--space-3);
+}
+.pattern-preview h1 {
+  font-size: 2rem;
+}
+.pattern-preview .lesson-layout {
+  grid-template-columns: 150px minmax(0, 1fr);
+}

@@ -6,7 +6,7 @@ Plataforma educacional em planejamento para aprender o funcionamento interno dos
 
 ## Estado real
 
-A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os oito módulos educacionais completos permanecem planejados.
+A etapa 02 implementa a fundação estática em `frontend/`: relógio lógico, sessões integradas/independentes, timeline, reset, replay, exportação/importação e persistência local. A identidade visual, uma aula introdutória ao relógio lógico, a galeria de componentes e um console de ações simuladas também estão implementados. Ainda não há algoritmos de processos, memória ou arquivos, nem backend. Os oito módulos educacionais completos permanecem planejados.
 
 A aplicação é estática: React, TypeScript, Vite e CSS, sem backend, containers, VMs, contas ou serviços pagos. React Flow, D3 e xterm.js só serão incorporados quando uma necessidade verificável justificar o custo. Python/FastAPI, SQLite e execução isolada de C pertencem a fases futuras.
 
@@ -70,3 +70,7 @@ npm run preview
 A demonstração permite criar sessões, inspecionar configuração, avançar ticks, comparar duas vistas da mesma sessão e uma independente, reiniciar e reproduzir. Em “Exportação e persistência local”, o JSON pode ser exportado para o campo e importado por confirmação explícita; salvar/restaurar usa apenas `localStorage`. Storage bloqueado ou cheio produz erro e mantém a sessão em memória. Dados salvos não restauram automaticamente ao recarregar.
 
 Veja [o contrato e guia de extensão](docs/architecture/foundation.md) antes de adicionar subsistemas.
+
+## Identidade e galeria
+
+A interface segue a [referência visual e regras da marca](docs/design/identity.md), com temas claro/escuro, navegação responsiva e galeria em `/#/design-system`. A aula introdutória está em `/#/learning/clock`; exploração em `/#/explorer`. Logo/favicons oficiais isolados e arquivos licenciados das fontes ainda são necessários: o wordmark é temporário e as fontes têm fallback local, sem serviços externos.

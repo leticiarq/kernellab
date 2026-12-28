@@ -1,5 +1,12 @@
+import { Button } from '../components/ui';
 import { useState } from 'react';
-import { SessionScope, type SessionStore } from '../simulators/SessionStore';
+import { type SessionStore } from '../simulators/SessionStore';
+import {
+  createDemoSessions,
+  type DemoSessions,
+} from '../services/demoSessions';
+import { SessionDiagram } from '../visualizations/SessionDiagram';
+import { Terminal } from '../components/Terminal';
 import { useSession } from '../services/useSession';
 import { persistence } from '../services/persistence';
 import { Timeline } from '../visualizations/Timeline';
@@ -36,11 +43,11 @@ function SessionPanel({
         </dl>
       </details>
       <div className="actions">
-        <button onClick={() => report(store.dispatch({ type: 'tick' }))}>
+        <Button onClick={() => report(store.dispatch({ type: 'tick' }))}>
           Avançar um tick
-        </button>
-        <button onClick={() => report(store.reset())}>Reiniciar</button>
-        <button
+        </Button>
+        <Button onClick={() => report(store.reset())}>Reiniciar</Button>
+        <Button
           onClick={() =>
             report(
               store.replay(
@@ -54,7 +61,7 @@ function SessionPanel({
           }
         >
           Reproduzir desde o início
-        </button>
+        </Button>
       </div>
       <Timeline state={state} />
       <details>
@@ -72,41 +79,39 @@ function SessionPanel({
           />
         </label>
         <div className="actions">
-          <button
+          <Button
             onClick={() => {
               setText(store.export());
               setMessage('JSON exportado para o campo.');
             }}
           >
             Exportar JSON
-          </button>
-          <button onClick={() => report(store.import(text))}>
+          </Button>
+          <Button onClick={() => report(store.import(text))}>
             Confirmar importação
-          </button>
-          <button onClick={() => report(saved.save(store))}>
+          </Button>
+          <Button onClick={() => report(saved.save(store))}>
             Salvar no navegador
-          </button>
-          <button onClick={() => report(saved.load(store))}>
+          </Button>
+          <Button onClick={() => report(saved.load(store))}>
             Restaurar sessão salva
-          </button>
+          </Button>
         </div>
       </details>
       <p role="status">{message}</p>
     </section>
   );
 }
-export function Foundation() {
-  const [sessions] = useState(() => {
-    const scope = new SessionScope();
-    const config = { id: 'integrated', maxTicks: 10000, eventLimit: 100 };
-    return {
-      a: scope.integrated(config),
-      b: scope.integrated(config),
-      independent: scope.independent({ ...config, id: 'independent' }),
-    };
-  });
+export function Foundation({
+  sessions: provided,
+}: {
+  sessions?: DemoSessions;
+}) {
+  const [local] = useState(createDemoSessions);
+  const sessions = provided ?? local;
   return (
     <>
+      <p className="eyebrow">Experimentar / Sessão simulada</p>
       <h1>Fundação do kernel educacional</h1>
       <p>
         Modelo didático local: cada tick avança uma unidade lógica. Não executa
@@ -118,11 +123,13 @@ export function Foundation() {
         Depois reinicie A. Como um metrônomo, o relógio marca passos, mas ainda
         não escalona processos.
       </p>
+      <SessionDiagram sessions={sessions} />
       <div className="sessions">
         <SessionPanel title="Integrada A" store={sessions.a} />
         <SessionPanel title="Integrada B" store={sessions.b} />
         <SessionPanel title="Independente" store={sessions.independent} />
       </div>
+      <Terminal store={sessions.a} />
       <p>
         Limites: até 10.000 ticks; nesta demonstração ficam os últimos 100
         eventos. Eventos descartados não impedem replay: os ticks são

@@ -15,7 +15,7 @@ test('static subdirectory navigation, isolation, keyboard and recovery', async (
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Fundação do kernel educacional',
   );
-  for (const width of [360, 768, 1280]) {
+  for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
       await page.evaluate(
@@ -32,6 +32,6 @@ test('static subdirectory navigation, isolation, keyboard and recovery', async (
   );
   await page.getByRole('link', { name: 'Voltar ao início' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Explore um kernel',
+    'Entenda o sistema.',
   );
 });
