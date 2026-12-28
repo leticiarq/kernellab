@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 2rem;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--text-body)/1.65 var(--font-ui);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+button,
+a,
+input,
+summary,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+.button,
+summary {
+  cursor: pointer;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: var(--stroke) solid var(--border-control);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+button:hover,
+.button:hover {
+  background: var(--surface-soft);
+}
+button.primary,
+.button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+button.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--primary);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0 0 var(--space-4);
+}
+h1,
+h2,
+.editorial {
+  font-family: var(--font-editorial);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.8rem);
+  max-width: 26ch;
+  margin-bottom: var(--space-5);
+}
+h2 {
+  font-size: 1.9rem;
+  margin-top: var(--space-5);
+}
+h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+h4 {
+  font-size: 1rem;
+}
+p {
+  max-width: 76ch;
+}
+code,
+pre,
+.terminal {
+  font-family: var(--font-code);
+}
+code {
+  font-size: 0.85em;
+}
+p code,
+td code {
+  overflow-wrap: anywhere;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lede {
+  font-size: var(--text-lead);
+  color: var(--muted);
+  max-width: 62ch;
+}
+.eyebrow {
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-5);
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}

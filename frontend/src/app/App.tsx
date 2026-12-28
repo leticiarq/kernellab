@@ -1,86 +1,138 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Foundation } from '../features/Foundation';
-import { modules } from '../content/modules';
+import { Home } from '../features/Home';
+import { ClockLesson } from '../features/ClockLesson';
+import { Gallery } from '../features/Gallery';
+import { createDemoSessions } from '../services/demoSessions';
+import { useTheme } from '../services/theme';
+import { Icon, type IconName } from '../components/Icon';
+import { Button } from '../components/ui';
+const links: { route: string; label: string; icon: IconName }[] = [
+  { route: '/', label: 'Início', icon: 'home' },
+  { route: '/learning/clock', label: 'Aprender', icon: 'book' },
+  { route: '/explorer', label: 'Explorar sessões', icon: 'layers' },
+  { route: '/foundation', label: 'Experimentar', icon: 'play' },
+  { route: '/design-system', label: 'Galeria de componentes', icon: 'palette' },
+];
 export function App() {
   const [route, setRoute] = useState(
     () => window.location.hash.slice(1) || '/',
   );
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const [sessions] = useState(createDemoSessions);
+  const { theme, toggle, notice } = useTheme();
+  const title =
+    links.find((link) => link.route === route)?.label ??
+    'Página não encontrada';
   useEffect(() => {
-    const update = () => setRoute(window.location.hash.slice(1) || '/');
+    const update = () => {
+      setRoute(window.location.hash.slice(1) || '/');
+      setOpen(false);
+    };
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
   useEffect(() => {
-    document.title = `${route === '/' ? 'Início' : route === '/foundation' ? 'Fundação' : 'Página não encontrada'} · KernelLab`;
-    document.querySelector<HTMLElement>('main')?.focus();
-  }, [route]);
+    document.title = `${title} · KernelLab`;
+    window.scrollTo(0, 0);
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [title]);
   return (
-    <>
+    <div className="app-shell">
       <a
         className="skip"
         href="#main"
-        onClick={(event) => {
-          event.preventDefault();
+        onClick={(e) => {
+          e.preventDefault();
           document.getElementById('main')?.focus();
         }}
       >
         Pular para conteúdo
       </a>
-      <header>
-        <a href="#/" className="brand">
-          KernelLab
+      <aside
+        aria-label="Navegação da plataforma"
+        className={`sidebar ${open ? 'is-open' : ''}`}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) {
+            setOpen(false);
+            menuRef.current?.focus();
+          }
+        }}
+      >
+        <a href="#/" className="brand" aria-label="KernelLab — início">
+          <span>
+            Kernel<span className="brand-accent">Lab</span>
+          </span>
         </a>
-        <p>Explore. Understand. Experiment. Secure.</p>
-        <nav aria-label="Principal">
-          <a href="#/" aria-current={route === '/' ? 'page' : undefined}>
-            Início
-          </a>
-          <a
-            href="#/foundation"
-            aria-current={route === '/foundation' ? 'page' : undefined}
-          >
-            Fundação interativa
-          </a>
-        </nav>
-      </header>
-      <main id="main" tabIndex={-1}>
-        {route === '/' ? (
-          <>
-            <p className="eyebrow">Sistemas operacionais por dentro</p>
-            <h1>Explore um kernel educacional, passo a passo.</h1>
-            <p>
-              Uma fundação para experiências sobre sistemas operacionais e
-              segurança. Comece pelo relógio lógico e compare sessões isoladas.
-            </p>
-            <a className="cta" href="#/foundation">
-              Criar sessões de exemplo
+        <p className="sidebar-caption">
+          Um laboratório para
+          <br />
+          entender o sistema.
+        </p>
+        <Button
+          ref={menuRef}
+          className="mobile-menu"
+          aria-expanded={open}
+          aria-controls="main-navigation"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="menu" />
+          {open ? 'Fechar navegação' : 'Abrir navegação'}
+        </Button>
+        <nav id="main-navigation" aria-label="Principal">
+          {links.map((link) => (
+            <a
+              key={link.route}
+              href={`#${link.route}`}
+              aria-current={route === link.route ? 'page' : undefined}
+            >
+              <Icon name={link.icon} />
+              {link.label}
             </a>
-            <h2>Módulos planejados</h2>
-            <p>
-              As experiências destes módulos serão entregues em etapas futuras.
-            </p>
-            <ul className="modules">
-              {modules.map((name) => (
-                <li key={name}>
-                  <strong>{name}</strong>
-                  <span>Planejado</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : route === '/foundation' ? (
-          <Foundation />
-        ) : (
-          <>
-            <h1>Página não encontrada</h1>
-            <p>Esta rota não existe nesta versão.</p>
-            <a href="#/">Voltar ao início</a>
-          </>
-        )}
-      </main>
-      <footer>
-        KernelLab · Simulação local, sem acesso ao sistema hospedeiro.
-      </footer>
-    </>
+          ))}
+        </nav>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <nav aria-label="Breadcrumb">
+            <a href="#/">KernelLab</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{title}</span>
+          </nav>
+          <Button
+            className="theme-toggle"
+            onClick={toggle}
+            aria-label={
+              theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'
+            }
+          >
+            <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+            <span>{theme === 'light' ? 'Tema escuro' : 'Tema claro'}</span>
+          </Button>
+        </header>
+        {notice && <p role="status">{notice}</p>}
+        <main id="main" tabIndex={-1}>
+          {route === '/' ? (
+            <Home sessions={sessions} />
+          ) : route === '/foundation' || route === '/explorer' ? (
+            <Foundation sessions={sessions} />
+          ) : route === '/learning/clock' ? (
+            <ClockLesson />
+          ) : route === '/design-system' ? (
+            <Gallery />
+          ) : (
+            <>
+              <h1>Página não encontrada</h1>
+              <p>Esta rota não existe nesta versão.</p>
+              <a href="#/">Voltar ao início</a>
+            </>
+          )}
+        </main>
+        <footer>
+          KernelLab · Experiências simuladas, conhecimento aplicado.
+        </footer>
+      </div>
+    </div>
   );
 }
