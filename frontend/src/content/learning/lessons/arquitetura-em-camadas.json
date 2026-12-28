@@ -1,0 +1,199 @@
+{
+  "id": "os.arquitetura",
+  "slug": "arquitetura-em-camadas",
+  "module": "arquitetura",
+  "level": "iniciante",
+  "title": "Da aplicação ao hardware",
+  "summary": "Siga responsabilidades e fronteiras sem confundir o desenho com uma máquina real.",
+  "objectives": [
+    "Localizar user space, interface de syscalls e kernel.",
+    "Prever se uma leitura pode evitar acesso ao disco."
+  ],
+  "prerequisites": ["os.fundamentos"],
+  "terms": [
+    "architecture",
+    "arquitetura",
+    "user space",
+    "kernel space",
+    "cache",
+    "page cache",
+    "hardware"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Um leitor de documentos pede um trecho de arquivo. Às vezes a resposta chega sem uma leitura física nova do disco. Por onde esse pedido passa, e por que o desenho em camadas não é uma receita fixa?"
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "Separar responsabilidades ajuda a explicar o sistema. Aplicações expressam pedidos, bibliotecas reutilizam código, o kernel gerencia serviços e drivers conhecem dispositivos. Um **driver** é software que interage com um dispositivo ou sua classe, não o hardware em si."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Imagine um pedido passando por setores de uma oficina. Cada setor tem uma responsabilidade; alguns pedidos são resolvidos sem chegar ao estoque. O limite é que uma CPU pode executar código de vários setores e as interações não formam uma fila única."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "**User space** não é um componente intermediário: é um domínio de execução. A interface de **syscalls** é uma entrada controlada para serviços do kernel. Dentro dele, arquivos, memória, segurança e I/O cooperam. **I/O** significa entrada/saída. O cache de páginas pode manter na RAM dados já disponíveis de um arquivo.",
+      "diagram": {
+        "labels": [
+          "Aplicação em user space",
+          "Interface de syscalls",
+          "Kernel: serviços cooperantes",
+          "Driver e hardware quando necessário"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "No exemplo com metadados acessíveis e dados em cache, a abertura resolve o nome e a leitura usa os dados residentes. No exemplo de cache frio dos dados, o modelo acrescenta I/O, driver e armazenamento. Não contamos tempos nem instruções reais. Buffer é uma região temporária usada para receber ou preparar dados; aqui, pertence à aplicação. Cache aquecido significa que os dados do exemplo já estão disponíveis nessa cache."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Preveja o caminho: uma leitura de arquivo exige sempre buscar dados no disco?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Troque o cache entre aquecido e frio na atividade conceitual. Depois abra o Explorer, escolha abrir/ler e avance passo a passo. Selecione um componente antes de reproduzir: seleção não executa uma operação."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "O cache aquecido pode evitar a busca física dos dados. Isso não significa que toda consulta de metadados ou toda leitura do Linux use exatamente esse caminho: o modelo escolhe algumas condições e omite outras."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Saber onde fica uma fronteira ajuda a escolher o controle certo. Permissões protegem objetos; isolamento de memória limita acessos entre contextos. Um contorno no diagrama não prova que uma falha real ficou contida."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Compare duas leituras do mesmo trecho: em uma há dados no cache, na outra não. Identifique a etapa adicional prevista e explique o motivo. Confira a resposta abaixo."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "A resposta deve mencionar I/O e armazenamento apenas quando o modelo precisa buscar os dados. Não confunda destaque de um nó com prova de que todos os outros componentes pararam. Segurança é transversal, embora apareça como uma responsabilidade selecionável."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Veja o conceito de cache e a interface em fontes primárias. A seguir, [kernel e syscalls](#/learning/kernel-e-syscalls)."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "arquitetura-em-camadas-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/explorer",
+      "futureIntegration": "Vincular eventos reais de arquivos e memória somente após existirem subsistemas testados.",
+      "variants": [
+        {
+          "id": "warm",
+          "label": "Cache aquecido",
+          "diagram": {
+            "labels": [
+              "Pedido de leitura",
+              "Cache de páginas em RAM",
+              "Buffer da aplicação"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Com os dados disponíveis no cache escolhido, o modelo não precisa de uma leitura física nova do disco."
+        },
+        {
+          "id": "cold",
+          "label": "Cache frio",
+          "diagram": {
+            "labels": [
+              "Pedido de leitura",
+              "I/O → driver → armazenamento",
+              "Dados em RAM → aplicação"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O modelo precisa buscar os dados ausentes do cache. Não mede latência nem simula um dispositivo."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "arch-predict",
+      "placement": "prediction",
+      "question": "Toda leitura precisa de uma nova leitura física do disco?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim, o nome arquivo implica disco em cada chamada.",
+          "feedback": "Nome e persistência não determinam uma leitura física por chamada. Dados já em cache podem ser usados."
+        },
+        {
+          "id": "correct",
+          "label": "Não, os dados podem estar em cache.",
+          "feedback": "Correto: cache de páginas em RAM pode atender a transferência dos dados."
+        }
+      ]
+    },
+    {
+      "id": "arch-apply",
+      "placement": "activity",
+      "question": "Qual caminho adicional o exemplo de cache frio dos dados introduz?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Uma segunda CPU exclusiva para a aplicação.",
+          "feedback": "O modelo não cria CPUs. Ele acrescenta busca de dados pelo caminho de I/O quando o cache não os contém."
+        },
+        {
+          "id": "correct",
+          "label": "I/O, driver e armazenamento para buscar os dados.",
+          "feedback": "Correto: a diferença é a disponibilidade dos dados em cache, não a criação de CPU."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "mm-concepts",
+      "title": "Kernel — Concepts overview",
+      "url": "https://docs.kernel.org/admin-guide/mm/concepts.html",
+      "author": "Comunidade de desenvolvimento do kernel Linux",
+      "section": "Page cache e virtual memory",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "syscalls",
+      "title": "syscalls(2)",
+      "url": "https://man7.org/linux/man-pages/man2/syscalls.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: interface e wrappers",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

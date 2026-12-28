@@ -17,6 +17,8 @@ As etapas 00/01 são exclusivamente documentação e planejamento. Não implemen
 
 ## Conteúdo e honestidade técnica
 
+Ao fechar uma etapa de simulador, complete suas aulas associadas no catálogo estruturado e valide schema, links, objetivos e atividades. Atividades conceituais devem ser rotuladas e registrar integração futura; não publicar módulos vazios como concluídos.
+
 Cada unidade deve explicar o conceito, motivação, problema resolvido, funcionamento interno, analogia e seus limites, exemplos técnicos, representação visual e alternativa textual, experimento, aplicação real, relação com segurança, erros comuns e referências. Use o [modelo de conteúdo](docs/product/content-model.md).
 
 Diferencie modelo conceitual de implementação Linux. Declare simplificações, versão e arquitetura quando pertinentes. Produza texto e exemplos originais; cite OSTEP, Tanenbaum/Bos, Silberschatz et al., Kerrisk, documentação do kernel, man-pages, NIST e ATT&CK conforme pertinência. Não reproduza integralmente obras protegidas.

@@ -1,0 +1,215 @@
+{
+  "id": "os.memoria",
+  "slug": "memoria-virtual",
+  "module": "memoria",
+  "level": "iniciante",
+  "title": "RAM, swap e memória virtual",
+  "summary": "Diferencie endereço, residência e armazenamento de páginas sem medir o host.",
+  "objectives": [
+    "Distinguir espaço virtual, RAM e swap.",
+    "Prever uma consulta a uma página residente ou não residente.",
+    "Explicar por que memória virtual não depende da presença de swap."
+  ],
+  "prerequisites": ["os.processos"],
+  "terms": [
+    "memory",
+    "memoria",
+    "virtual memory",
+    "memoria virtual",
+    "RAM",
+    "swap",
+    "page",
+    "pagina",
+    "resident",
+    "endereco"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Dois programas podem usar o mesmo valor de endereço virtual sem apontar para o mesmo dado físico. E reservar uma grande região nem sempre significa ocupar toda essa quantidade de RAM imediatamente."
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "**Memória virtual** oferece um espaço de endereços para o processo. Com suporte apropriado de hardware, traduções relacionam endereços virtuais a recursos físicos. **Página** é uma unidade de gestão de memória; **RAM** é memória física de trabalho. **Swap** é uma forma de armazenar conteúdo de certas páginas fora da RAM, não uma CPU adicional."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Um catálogo de uma biblioteca usa códigos para localizar livros; um código não é a própria prateleira. O limite: a tradução de endereços segue mecanismos de hardware/software e não é uma busca humana, nem todo código válido implica um livro já na mesa."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "Uma página pode estar residente em RAM ou depender de tratamento antes do acesso. **Falta de página** é um evento de acesso que exige tratamento do mapeamento; não significa sempre erro nem leitura de swap. Conteúdo de arquivo também pode ser recuperado do arquivo, e páginas podem ser criadas por demanda. Memória virtual existe sem swap.",
+      "diagram": {
+        "labels": [
+          "Endereço virtual do processo",
+          "Tradução / mapeamento",
+          "Página residente em quadro de RAM ou tratamento necessário"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Exemplo simplificado: endereço virtual 0x1000 corresponde à página de um processo. No desenho residente, ela aponta para um quadro físico, uma unidade de RAM. Na alternativa com conteúdo em swap, o acesso demanda recuperação antes de continuar. Nenhum endereço ou volume de RAM foi lido do navegador. O prefixo 0x indica notação hexadecimal; aqui ele é só um rótulo de endereço, sem exigir cálculo. Um endereço é um valor usado para localizar dados no espaço do processo."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Se a swap estiver desativada, a máquina necessariamente deixa de ter memória virtual?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Alterne a situação da página e explique o caminho antes de revelar a causa. Este é um comparador conceitual de residência, não um simulador de paginação nem uma previsão de desempenho."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "Uma página residente evita a recuperação do conteúdo que o exemplo não residente pede. Swap não garante que uma alocação terá sucesso, e nem todo conteúdo pode ser tratado da mesma maneira. O cenário de mmap no Explorer separa retorno do endereço e primeiro acesso."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Isolamento e permissões dos mapeamentos ajudam a limitar leituras/escritas indevidas. Pressão de memória afeta disponibilidade. Não conclua, apenas a partir de um tamanho reservado ou de um contador, que o uso físico ou a proteção estão corretos."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Compare reserva virtual de 8 MiB com a afirmação “8 MiB estão todos residentes agora”. Explique por que a segunda não decorre necessariamente da primeira. Confira a atividade de aplicação. MiB significa 1024 KiB; KiB significa 1024 bytes. Byte é uma unidade de dados. Essas unidades de tamanho não indicam por si só onde os dados estão."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "Uma boa explicação distingue endereço, mapeamento, residência e conteúdo recuperável. Erros comuns: chamar RAM de espaço virtual, assumir que toda falta de página lê swap ou que adicionar swap torna toda memória equivalente em desempenho."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Consulte os conceitos de memória e mmap. A trilha continua em módulos planejados que só serão publicados com conteúdo real e experiências correspondentes."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "memoria-virtual-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/explorer?node=memory",
+      "futureIntegration": "Integrar o futuro simulador de paginação/quadros/swap; atualmente só há comparação conceitual de alternativas.",
+      "variants": [
+        {
+          "id": "resident",
+          "label": "Página residente",
+          "diagram": {
+            "labels": [
+              "Endereço virtual 0x1000",
+              "Mapeamento válido",
+              "Quadro de RAM"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O exemplo encontra o conteúdo residente. Não mede TLB (cache de traduções), cache de CPU ou tempo real."
+        },
+        {
+          "id": "swap",
+          "label": "Conteúdo em swap",
+          "diagram": {
+            "labels": [
+              "Endereço virtual 0x1000",
+              "Tratamento de falta / recuperar conteúdo",
+              "Quadro de RAM para continuar"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Nesta alternativa, a página tem conteúdo em swap e precisa de recuperação. Isso não é o caminho de toda falta de página."
+        },
+        {
+          "id": "demand",
+          "label": "Página por demanda",
+          "diagram": {
+            "labels": [
+              "Mapeamento reservado",
+              "Primeiro acesso exige tratamento",
+              "Página preparada em RAM"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Aqui o conteúdo é preparado por demanda, sem afirmar uma leitura de swap. A reserva virtual antecede a residência."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "mem-predict",
+      "placement": "prediction",
+      "question": "Sem swap, deixa de existir memória virtual?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim: memória virtual é apenas outro nome para swap.",
+          "feedback": "Memória virtual e swap não são sinônimos. A primeira pode existir mesmo sem a segunda."
+        },
+        {
+          "id": "correct",
+          "label": "Não: tradução e isolamento virtual não dependem de swap.",
+          "feedback": "Correto: swap é um mecanismo de armazenamento de conteúdo, enquanto memória virtual organiza endereços e proteção."
+        }
+      ]
+    },
+    {
+      "id": "mem-apply",
+      "placement": "activity",
+      "question": "Reservar 8 MiB virtuais garante que 8 MiB estejam todos residentes agora?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim: tamanho virtual mede exatamente a RAM já ocupada.",
+          "feedback": "Uma reserva de endereços não prova residência de todas as páginas. É necessário distinguir essas medidas."
+        },
+        {
+          "id": "correct",
+          "label": "Não: reserva e residência física são informações diferentes.",
+          "feedback": "Correto: páginas podem ser preparadas por demanda; a residência não é inferida apenas do tamanho reservado."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "mm",
+      "title": "Kernel — Concepts overview",
+      "url": "https://docs.kernel.org/admin-guide/mm/concepts.html",
+      "author": "Comunidade de desenvolvimento do kernel Linux",
+      "section": "Virtual memory primer, page cache, reclaim",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "mmap",
+      "title": "mmap(2)",
+      "url": "https://man7.org/linux/man-pages/man2/mmap.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: mapeamentos e MAP_ANONYMOUS",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

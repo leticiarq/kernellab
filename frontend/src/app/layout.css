@@ -50,13 +50,13 @@
   border-radius: var(--radius-small);
   border: 1px solid transparent;
 }
-.sidebar nav a[aria-current='page'] {
+.sidebar nav a[aria-current] {
   background: var(--surface-raised);
   color: var(--text);
   border-color: var(--border);
   font-weight: 700;
 }
-.sidebar nav a[aria-current='page'] .icon {
+.sidebar nav a[aria-current] .icon {
   color: var(--accent);
 }
 .sidebar nav a:hover {

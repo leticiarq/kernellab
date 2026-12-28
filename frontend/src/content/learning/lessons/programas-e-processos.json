@@ -1,0 +1,233 @@
+{
+  "id": "os.processos",
+  "slug": "programas-e-processos",
+  "module": "processos",
+  "level": "iniciante",
+  "title": "Programas, processos e seus estados",
+  "summary": "Leia PID/PPID e diferencie arquivo executável, execução e espera.",
+  "objectives": [
+    "Distinguir programa e processo em duas execuções do mesmo arquivo.",
+    "Interpretar PID/PPID em uma árvore fictícia.",
+    "Separar pronto, executando e bloqueado sem confundir o modelo com todos os estados Linux."
+  ],
+  "prerequisites": ["os.boot"],
+  "terms": [
+    "process",
+    "processo",
+    "program",
+    "programa",
+    "PID",
+    "PPID",
+    "process identifier",
+    "parent process",
+    "estado",
+    "blocked",
+    "running",
+    "ready"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Abrir duas janelas de uma ferramenta pode iniciar duas execuções do mesmo programa. Elas podem ter dados e ciclos de vida diferentes, mesmo vindo do mesmo arquivo."
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "Um **programa** é código e dados que descrevem trabalho; um **processo** é uma instância de execução com contexto e recursos. **PID** identifica um processo num espaço de identificadores; **PPID** identifica seu processo pai. São identificadores observados, não posições de memória ou prioridades."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Uma receita lembra o programa; duas pessoas preparando pratos lembram duas execuções com ingredientes próprios. O limite: processos podem compartilhar recursos e ter múltiplas threads, fluxos de execução que esta aula não simula."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "Modelo de estados: **pronto** pode executar quando houver CPU; **executando** usa CPU; **bloqueado** aguarda uma condição, como I/O. No Linux, representações como R em /proc podem reunir executando e executável; há estados adicionais. fork cria um filho; exec substitui a imagem no mesmo processo. Não são sinônimos. /proc é uma interface de informações do Linux apresentada como arquivos; não usamos essa interface para observar o seu computador.",
+      "diagram": {
+        "labels": [
+          "Programa no armazenamento",
+          "Processo: contexto e recursos",
+          "Pronto ↔ executando → bloqueado",
+          "Condição atendida → pronto"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Tabela fictícia: shell PID 40, PPID 1. Após criar filho, PID 41 tem PPID 40. Se esse filho executa uma nova imagem, seu PID continua 41 no exemplo. Dois PIDs diferentes podem executar o mesmo programa. PID 1 e relações dependem do namespace, um contexto de identificadores; o exemplo usa um único namespace. Shell é um programa que interpreta comandos e pode iniciar outros programas; não é o kernel."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Se o processo 41 espera dados de um dispositivo, isso significa que ele precisa consumir CPU continuamente enquanto espera?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Compare criação de filho, troca de imagem e espera na atividade conceitual. Depois consulte o cenário criar processo do Explorer. A tabela é um exemplo didático fixo, não uma lista de processos do computador."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "Criar filho aumenta o conjunto de contextos no exemplo. Trocar a imagem preserva a identidade do processo. Bloquear por I/O retira a possibilidade de continuar aquele trabalho até a condição ocorrer; outro processo pode aproveitar a CPU."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Identificadores ajudam a relacionar eventos, mas não são autorização. Credenciais e permissões têm outro papel. Limites de processos protegem disponibilidade; confiar apenas em um PID como identidade permanente também ignora reutilização e namespaces."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Um registro mostra PID 41 e PPID 40. Identifique a relação e explique por que saber só o nome do programa não distingue todas as execuções."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "A explicação correta separa arquivo, instância e parentesco. Não trate bloqueado como encerrado. Não conclua que R em uma ferramenta Linux significa exclusivamente estar usando CPU naquele instante."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Fontes consultadas definem identificadores e estados observáveis. Próximo tema disponível: [memória virtual](#/learning/memoria-virtual)."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "programas-e-processos-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/explorer?node=processes",
+      "futureIntegration": "Completar integração com o futuro simulador de processos/escalonamento; tabela atual é atividade conceitual, sem scheduler.",
+      "variants": [
+        {
+          "id": "fork",
+          "label": "Criar filho",
+          "diagram": {
+            "labels": [
+              "Pai: PID 40 / PPID 1 / shell",
+              "Filho: PID 41 / PPID 40 / shell"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "No exemplo de fork, surge outro contexto. Os PIDs 40 e 41 são fictícios e não reproduzem alocação real."
+        },
+        {
+          "id": "exec",
+          "label": "Trocar imagem do filho",
+          "diagram": {
+            "labels": [
+              "PID 41 / PPID 40 / shell",
+              "Exec bem-sucedido",
+              "PID 41 / PPID 40 / editor"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O filho troca a imagem executada e mantém o PID no exemplo. Exec não é criação de um novo processo."
+        },
+        {
+          "id": "wait-io",
+          "label": "Esperar I/O",
+          "diagram": {
+            "labels": [
+              "PID 41 executando",
+              "Pedido depende de entrada",
+              "PID 41 bloqueado"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Bloqueado aguarda uma condição; não é encerrado nem precisa executar continuamente para esperar."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "proc-predict",
+      "placement": "prediction",
+      "question": "Um processo bloqueado por I/O precisa consumir CPU continuamente para esperar?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim; bloqueado é o mesmo que executar continuamente.",
+          "feedback": "Executando e bloqueado têm papéis diferentes. Espera por I/O não exige uma ocupação contínua da CPU nesse modelo."
+        },
+        {
+          "id": "correct",
+          "label": "Não; outro trabalho pode executar enquanto ele aguarda a condição.",
+          "feedback": "Correto: espera bloqueante permite suspender esse progresso e executar outro trabalho elegível."
+        }
+      ]
+    },
+    {
+      "id": "proc-apply",
+      "placement": "activity",
+      "question": "PID 41 com PPID 40 indica qual relação no exemplo?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "40 é o endereço de RAM do processo 41.",
+          "feedback": "PPID é um identificador de pai, não uma posição de memória. PID e PPID não são endereços."
+        },
+        {
+          "id": "correct",
+          "label": "41 é filho de 40; o nome do programa não identifica sozinho a instância.",
+          "feedback": "Correto: PPID expressa parentesco entre processos, não endereço ou prioridade."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "stat",
+      "title": "proc_pid_stat(5)",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html",
+      "author": "Linux man-pages project",
+      "section": "Campos pid, state e ppid",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "namespaces",
+      "title": "pid_namespaces(7)",
+      "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html",
+      "author": "Linux man-pages project",
+      "section": "Identificadores e contexto de namespaces",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "fork",
+      "title": "fork(2)",
+      "url": "https://man7.org/linux/man-pages/man2/fork.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: criação de filho",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "exec",
+      "title": "execve(2)",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: substituição da imagem",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

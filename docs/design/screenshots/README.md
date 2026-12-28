@@ -22,3 +22,13 @@ Capturas reais da etapa 04-E, inspecionadas em 2026-12-28:
 - [Explorador escuro, 360 px](explorer-dark-360.png).
 
 A matriz também gera 768 px e as combinações dos dois temas. Verificados diagrama selecionável, parâmetros, detalhes e ausência de overflow da página. A seleção usa texto e contorno; destaque da etapa usa texto e borda. Ajustados rótulos de parâmetros, acesso por teclado à timeline e herança de scroll no fluxo de boot. Traces são educacionais e não mostram execução Linux real.
+
+## Learning
+
+Capturas reais da etapa 05-L, em 2026-12-28, sem edição:
+
+- [Trilha disponível e módulos planejados, 1440 px](learning-index-1440.png).
+- [Aula clara em 360 px](learning-light-360.png).
+- [Aula escura em 1440 px](learning-dark-1440.png).
+
+Inspecionados índice, objetivos, leitura, diagramas, exercícios, comparação conceitual, referências e navegação. Preservados serifada editorial, blush/ameixa e acentos da marca. Placeholders receberam token de contraste e a navegação Learning fica indicada durante aulas/glossário. A matriz também cobre 768 px e ambos os temas; sem overflow horizontal da página nas telas testadas. Fontes e wordmark seguem os fallbacks documentados, sem alegação de assets finais.

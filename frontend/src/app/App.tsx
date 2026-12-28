@@ -1,10 +1,14 @@
+import catalog from '../content/learning/catalog';
+import { LearningStore } from '../services/LearningStore';
+import { LearningIndex } from '../features/learning/LearningIndex';
+import { LessonPage } from '../features/learning/LessonPage';
+import { Glossary } from '../features/learning/Glossary';
 import { OSExplorer } from '../features/explorer/OSExplorer';
 import { ArchitectureLesson } from '../features/explorer/ArchitectureLesson';
 import { nodes } from '../content/architectureNodes';
 import { useEffect, useState, useRef } from 'react';
 import { Foundation } from '../features/Foundation';
 import { Home } from '../features/Home';
-import { ClockLesson } from '../features/ClockLesson';
 import { Gallery } from '../features/Gallery';
 import { createDemoSessions } from '../services/demoSessions';
 import { useTheme } from '../services/theme';
@@ -12,7 +16,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { Button } from '../components/ui';
 const links: { route: string; label: string; icon: IconName }[] = [
   { route: '/', label: 'Início', icon: 'home' },
-  { route: '/learning/clock', label: 'Aprender', icon: 'book' },
+  { route: '/learning', label: 'Aprender', icon: 'book' },
   { route: '/explorer', label: 'OS Explorer', icon: 'layers' },
   { route: '/foundation', label: 'Experimentar', icon: 'play' },
   { route: '/design-system', label: 'Galeria de componentes', icon: 'palette' },
@@ -24,6 +28,9 @@ export function App() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const [sessions] = useState(createDemoSessions);
+  const [learning] = useState(
+    () => new LearningStore(catalog, () => window.localStorage),
+  );
   const { theme, toggle, notice } = useTheme();
   const [path, query] = route.split('?');
   const concept = nodes.find(
@@ -32,7 +39,12 @@ export function App() {
   const initialNode = nodes.find(
     (node) => node.id === new URLSearchParams(query).get('node'),
   )?.id;
+  const lesson =
+    catalog.lessons.find((l) => path === `/learning/${l.slug}`) ||
+    (path === '/learning/clock' ? catalog.lessons[0] : undefined);
   const title =
+    lesson?.title ??
+    (path === '/glossary' ? 'Glossário' : undefined) ??
     concept?.label ??
     links.find((link) => link.route === path)?.label ??
     'Página não encontrada';
@@ -96,7 +108,14 @@ export function App() {
             <a
               key={link.route}
               href={`#${link.route}`}
-              aria-current={path === link.route ? 'page' : undefined}
+              aria-current={
+                path === link.route
+                  ? 'page'
+                  : link.route === '/learning' &&
+                      (path.startsWith('/learning/') || path === '/glossary')
+                    ? 'location'
+                    : undefined
+              }
             >
               <Icon name={link.icon} />
               {link.label}
@@ -125,15 +144,24 @@ export function App() {
         {notice && <p role="status">{notice}</p>}
         <main id="main" tabIndex={-1}>
           {route === '/' ? (
-            <Home sessions={sessions} />
+            <Home sessions={sessions} learning={learning} />
           ) : path === '/foundation' ? (
             <Foundation sessions={sessions} />
           ) : path === '/explorer' ? (
             <OSExplorer key={route} initialNode={initialNode} />
+          ) : path === '/learning' ? (
+            <LearningIndex store={learning} />
+          ) : path === '/glossary' ? (
+            <Glossary />
+          ) : lesson ? (
+            <LessonPage
+              key={lesson.id}
+              lesson={lesson}
+              store={learning}
+              resume={new URLSearchParams(query).get('resume') === '1'}
+            />
           ) : concept ? (
             <ArchitectureLesson id={concept.id} />
-          ) : path === '/learning/clock' ? (
-            <ClockLesson />
           ) : route === '/design-system' ? (
             <Gallery />
           ) : (

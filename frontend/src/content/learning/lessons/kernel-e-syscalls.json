@@ -1,0 +1,200 @@
+{
+  "id": "os.syscalls",
+  "slug": "kernel-e-syscalls",
+  "module": "arquitetura",
+  "level": "iniciante",
+  "title": "Kernel e chamadas de sistema",
+  "summary": "Diferencie uma função de biblioteca de uma entrada no kernel e acompanhe uma negação.",
+  "objectives": [
+    "Distinguir kernel, biblioteca e syscall.",
+    "Prever onde um acesso negado interrompe uma abertura no modelo."
+  ],
+  "prerequisites": ["os.arquitetura"],
+  "terms": [
+    "syscall",
+    "system call",
+    "chamada de sistema",
+    "kernel",
+    "library",
+    "biblioteca",
+    "permission denied",
+    "EACCES"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Um programa tenta abrir um documento e recebe acesso negado. A CPU continua funcionando e o arquivo pode existir. Por que o pedido não prossegue?"
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "O kernel fornece serviços e aplica regras sobre recursos. Uma **chamada de sistema**, ou syscall, é parte da interface usada para solicitar esses serviços. Ela permite pedir uma operação sem conceder ao programa controle irrestrito sobre os objetos do sistema."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Uma recepção encaminha uma solicitação a uma área controlada. O atendente pode resolver algumas dúvidas sem entrar nela. O limite: a syscall não é um atendente separado nem um processo extra obrigatório; é uma interface com convenções técnicas."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "Uma função da biblioteca C pode preparar argumentos e entrar no kernel. **ABI** é o conjunto de convenções de interação binária, como a passagem de argumentos; varia entre arquiteturas. Nem toda função chama o kernel. O kernel valida o pedido e pode devolver sucesso ou erro; wrappers costumam apresentar erros por retorno e `errno`, um indicador de causa.",
+      "diagram": {
+        "labels": [
+          "Função em user space",
+          "Interface controlada",
+          "Validação no kernel",
+          "Resultado para o programa"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Caminho simplificado: `open(\"notas.txt\", ...)` pede uma abertura. Com alvo existente e acesso permitido, o modelo obtém um descritor, um identificador para um objeto aberto. Com negação, o modelo prevê EACCES e não executa a leitura seguinte. Não estamos chamando open no navegador. EACCES é o nome simbólico de um erro de acesso negado; não é o identificador do arquivo."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Se o arquivo existe mas a política rejeita a abertura, o programa deve tentar ler usando um descritor obtido com sucesso?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Alterne permitido/negado no exercício conceitual. No Explorer, compare também arquivo ausente. A interface informa onde o modelo para; os casos supõem diretórios-pai acessíveis para distinguir as causas."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "Negação não significa arquivo ausente. O erro informa que a operação não obteve o acesso pedido. Em Linux real, resolução de caminho, credenciais e políticas podem alterar a ordem das verificações e o erro observado."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Um programa robusto trata a falha em vez de usar um resultado inválido. Princípio do menor privilégio significa conceder apenas o necessário. Aumentar privilégios para esconder qualquer erro enfraquece esse limite e não corrige a causa por si só."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Explique por que uma chamada de biblioteca não deve ser contada automaticamente como uma syscall. Depois confronte a ideia com a resposta abaixo."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "A resposta deve separar código em user space da entrada no kernel. Bibliotecas podem calcular, formatar ou usar recursos já reservados. Não há uma relação obrigatória de uma função para uma syscall."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "As convenções exatas dependem de ABI e implementação. Leia syscalls(2) e open(2); depois siga para [boot](#/learning/boot-do-firmware-a-sessao)."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "kernel-e-syscalls-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/explorer?node=syscalls",
+      "futureIntegration": "Integrar política real do modelo de permissões apenas quando implementada; o trace atual não calcula credenciais.",
+      "variants": [
+        {
+          "id": "allowed",
+          "label": "Acesso permitido",
+          "diagram": {
+            "labels": [
+              "Resolver caminho",
+              "Autorizar pedido",
+              "Descritor disponível"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O exemplo prevê sucesso da abertura, permitindo a operação posterior."
+        },
+        {
+          "id": "denied",
+          "label": "Acesso negado",
+          "diagram": {
+            "labels": [
+              "Resolver caminho",
+              "Autorização rejeita",
+              "Sem leitura posterior"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O modelo prevê EACCES na autorização e interrompe antes da transferência."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "sys-predict",
+      "placement": "prediction",
+      "question": "Após abertura negada, a leitura seguinte pode usar um descritor obtido com sucesso por essa abertura?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim: a presença do arquivo basta para garantir o descritor.",
+          "feedback": "A negação impede obter o resultado de sucesso. Continuar como se houvesse um descritor válido ignora a causa da falha."
+        },
+        {
+          "id": "correct",
+          "label": "Não: a abertura falhou e a operação deve tratar o erro.",
+          "feedback": "Correto: existência e autorização são condições distintas; a aplicação precisa tratar o erro."
+        }
+      ]
+    },
+    {
+      "id": "sys-apply",
+      "placement": "activity",
+      "question": "Toda função de biblioteca exige uma syscall?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim: biblioteca e kernel são a mesma camada executável.",
+          "feedback": "Biblioteca e kernel são diferentes. Uma função de biblioteca não implica uma transição de privilégio por chamada."
+        },
+        {
+          "id": "correct",
+          "label": "Não: ela pode realizar trabalho inteiramente em user space.",
+          "feedback": "Correto: uma função pode calcular ou reutilizar recursos sem uma entrada no kernel."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "syscalls",
+      "title": "syscalls(2)",
+      "url": "https://man7.org/linux/man-pages/man2/syscalls.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: system calls and library wrapper functions",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "open",
+      "title": "open(2)",
+      "url": "https://man7.org/linux/man-pages/man2/open.2.html",
+      "author": "Linux man-pages project",
+      "section": "RETURN VALUE e ERRORS: EACCES/ENOENT",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

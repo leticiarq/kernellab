@@ -1,0 +1,191 @@
+.learning-module {
+  margin-block: var(--space-6);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+.lesson-cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.lesson-cards > li {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+.lesson-cards h3 {
+  font: 500 1.6rem/1.25 var(--font-editorial);
+}
+.lesson-meta,
+.planned-module {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.lesson-overview {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  padding: var(--space-5);
+}
+.lesson-overview h2 {
+  margin-top: 0;
+}
+.structured-lesson {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+.structured-lesson .lesson-index a[aria-current='location'] {
+  font-weight: 700;
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-2);
+}
+.structured-lesson .reading {
+  min-width: 0;
+}
+.structured-lesson .reading > section:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 8px;
+}
+.lesson-diagram {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+.lesson-diagram ol {
+  max-height: none;
+  overflow: visible;
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.lesson-diagram li {
+  flex: 1 1 150px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-small);
+  padding: var(--space-3);
+  font-size: 0.875rem;
+}
+.lesson-diagram li:not(:last-child)::after {
+  content: ' →';
+  color: var(--accent);
+}
+.lesson-diagram figcaption {
+  margin-bottom: 0;
+}
+.learning-exercise,
+.concept-experiment {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  margin-block: var(--space-5);
+}
+.learning-exercise fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.learning-exercise legend {
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+.learning-exercise label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-weight: 400;
+  cursor: pointer;
+}
+.learning-exercise input[type='radio'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  flex-shrink: 0;
+  margin: 0.3rem 0;
+  accent-color: var(--primary);
+}
+.lesson-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+  font-size: 0.875rem;
+}
+.lesson-references {
+  padding-left: 1.5rem;
+  max-height: none;
+  overflow: visible;
+}
+.lesson-references li {
+  margin-bottom: var(--space-4);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.practice-record {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+.glossary > div {
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.glossary dt {
+  font: 500 1.6rem var(--font-editorial);
+  margin-bottom: var(--space-3);
+}
+.glossary dd {
+  color: var(--text);
+}
+.reading pre {
+  background: var(--terminal);
+  color: var(--terminal-text);
+  padding: var(--space-4);
+  border-radius: var(--radius-small);
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.reading blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-4);
+  margin-left: 0;
+}
+@media (max-width: 900px) {
+  .structured-lesson {
+    grid-template-columns: 1fr;
+  }
+  .structured-lesson .lesson-index nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .structured-lesson .lesson-index a {
+    font-size: 0.8125rem;
+  }
+  .lesson-pagination > a {
+    width: 100%;
+  }
+}
+@media (max-width: 500px) {
+  .learning-exercise,
+  .concept-experiment {
+    padding: var(--space-4);
+  }
+  .concept-experiment select {
+    max-width: 100%;
+  }
+  .lesson-diagram li {
+    flex-basis: 100%;
+  }
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}

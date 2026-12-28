@@ -25,4 +25,6 @@ Unidade `processes.scheduling`: objetivo de comparar espera e resposta em FCFS e
 
 ## Publicação e revisão
 
-Estados: rascunho → revisão técnica/pedagógica → revisão acessível → publicado. Registrar revisor e revisão do modelo. Atualização de motor que altera resultados requer revisar exemplos e rubricas. Validador de conteúdo futuro verificará campos obrigatórios, IDs, referências cruzadas e vínculo de experimentos; revisão humana verificará correção e clareza. O formato inicial será dados tipados e texto local, sem HTML arbitrário ou MDX executável de terceiros.
+Estados: rascunho → revisão técnica/pedagógica → revisão acessível → publicado. Registrar revisor e revisão do modelo. Atualização de motor que altera resultados requer revisar exemplos e rubricas. O validador implementado em `frontend/src/domain/learning/schema.ts` verifica estrutura, IDs, referências cruzadas e vínculo de experimentos no build; revisão humana verificará correção e clareza. O formato inicial será dados tipados e texto local, sem HTML arbitrário ou MDX executável de terceiros.
+
+O catálogo e a sequência de autoria implementados estão descritos em [Learning](../architecture/learning-platform.md). Cada etapa de simulador deve completar suas aulas associadas; modelos conceituais têm rótulo e integração futura explícitos.
