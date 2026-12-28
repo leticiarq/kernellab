@@ -1,0 +1,188 @@
+{
+  "id": "os.fundamentos",
+  "slug": "fundamentos-os",
+  "module": "fundamentos",
+  "level": "iniciante",
+  "title": "Por que precisamos de um sistema operacional?",
+  "summary": "Um primeiro encontro com programas, recursos e regras de compartilhamento.",
+  "objectives": [
+    "Identificar CPU, RAM e armazenamento em um exemplo cotidiano.",
+    "Explicar por que programas precisam de regras para compartilhar recursos.",
+    "Distinguir um modelo educacional de uma medição real."
+  ],
+  "prerequisites": [],
+  "terms": [
+    "sistema operacional",
+    "operating system",
+    "OS",
+    "hardware",
+    "software",
+    "CPU",
+    "RAM",
+    "fundamentals"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Você abre um editor e um navegador enquanto um arquivo é salvo. Os três trabalhos precisam de recursos da mesma máquina. Quem organiza esse uso e impede um programa de alterar os dados do outro?"
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "Um **sistema operacional (SO)** é o conjunto de software que oferece serviços e gerencia recursos para os programas. A **CPU** executa instruções; **RAM** mantém dados de trabalho; armazenamento conserva arquivos. Um programa é uma sequência de instruções, não um usuário com acesso irrestrito à máquina."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Pense em uma biblioteca com mesas e um arquivo de livros. As mesas lembram RAM; o arquivo lembra armazenamento; uma equipe realiza tarefas como a CPU. A administração organiza o acesso. O limite: computadores não seguem a mesma organização física e a analogia não descreve seus algoritmos."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "Aplicações pedem serviços. O **kernel** é a parte privilegiada do SO que coordena recursos. **User space** é o domínio onde normalmente executam aplicações; os termos serão retomados na próxima aula. Compartilhar não significa executar todos os trabalhos no mesmo instante: uma CPU pode alternar tarefas. Uma instrução é um passo elementar executado pela CPU. Privilegiado significa ter permissão para operações que aplicações comuns não podem realizar diretamente.",
+      "diagram": {
+        "labels": [
+          "Aplicação pede um serviço",
+          "SO organiza recursos",
+          "CPU / RAM / armazenamento"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Exemplo fictício: o editor prepara texto na RAM e pede para salvar. A CPU executa instruções do editor e do SO; o dado pode passar por um cache antes de chegar ao armazenamento. Fechar o editor não deve apagar um arquivo que já foi conservado corretamente. RAM e armazenamento têm papéis diferentes."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Preveja: se outro programa começar a trabalhar, o editor precisa ganhar uma CPU física exclusiva para continuar?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Na atividade abaixo, compare uma aplicação com duas aplicações. A alternativa muda o mapa de responsabilidades, sem simular escalonamento. No laboratório de relógio, avance passos e compare sessões integradas e independentes."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "A necessidade de coordenação aumenta quando há pedidos concorrentes. Concorrência significa que trabalhos progridem em períodos que se sobrepõem; não garante paralelismo físico. Um relógio lógico apenas ordena etapas do modelo, não mede segundos nem desempenho."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Uma regra de acesso limita quem pode modificar um arquivo. Isso ajuda a proteger o trabalho de outras pessoas e aplicações. O SO oferece mecanismos, mas configuração e software também precisam ser corretos: isolamento não é uma promessa de ausência de falhas."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Explique em uma frase por que manter um documento na RAM não é suficiente para conservá-lo após desligar. Depois confira a atividade de aplicação abaixo."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "Uma boa explicação distingue execução, dados temporários e persistência. Erro comum: chamar qualquer uso de RAM de arquivo salvo. Outra confusão é achar que o SO é apenas a interface gráfica; ele também fornece serviços que não aparecem na tela."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Texto e exemplos originais. Consulte a introdução de OSTEP e siga para [arquitetura](#/learning/arquitetura-em-camadas)."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "fundamentos-os-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/foundation",
+      "futureIntegration": "Integrar observação de processos quando houver um subsistema funcional; não inferir processos a partir de ticks.",
+      "variants": [
+        {
+          "id": "one",
+          "label": "Uma aplicação",
+          "diagram": {
+            "labels": ["Aplicação A", "Serviços do SO", "Recursos físicos"],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Mesmo uma aplicação depende de serviços e proteção; não controla toda a máquina."
+        },
+        {
+          "id": "two",
+          "label": "Duas aplicações",
+          "diagram": {
+            "labels": [
+              "Aplicações A e B",
+              "SO coordena e isola",
+              "Recursos compartilhados"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "Duas aplicações podem compartilhar recursos com limites próprios. O desenho não determina ordem nem duração de execução."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "fund-predict",
+      "placement": "prediction",
+      "question": "Duas aplicações exigem uma CPU física exclusiva para cada uma?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim: cada aplicação precisa de seu próprio chip.",
+          "feedback": "Não. Programa e CPU não têm uma relação obrigatória de um para um; o SO pode coordenar o compartilhamento."
+        },
+        {
+          "id": "correct",
+          "label": "Não: o SO pode compartilhar o recurso.",
+          "feedback": "Correto: alternar a execução permite compartilhar uma CPU; isso não garante paralelismo."
+        }
+      ]
+    },
+    {
+      "id": "fund-apply",
+      "placement": "activity",
+      "question": "Um texto apenas na RAM está necessariamente conservado após desligar?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Sim; RAM e armazenamento são equivalentes.",
+          "feedback": "RAM não conserva o conteúdo como armazenamento persistente. Confundir os dois pode causar perda de dados."
+        },
+        {
+          "id": "correct",
+          "label": "Não; é necessário armazenamento e persistência apropriados.",
+          "feedback": "Correto: RAM é volátil. Salvar envolve outro caminho e até o sucesso de uma escrita pode exigir cuidados de durabilidade."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "ostep-intro",
+      "title": "OSTEP — Introduction to Operating Systems",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf",
+      "author": "Remzi H. Arpaci-Dusseau e Andrea C. Arpaci-Dusseau",
+      "section": "Capítulo 2, visão geral de virtualização, concorrência e persistência",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

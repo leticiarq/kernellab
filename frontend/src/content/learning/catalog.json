@@ -1,0 +1,235 @@
+{
+  "schema": "kernellab.learning",
+  "version": 1,
+  "modules": [
+    {
+      "id": "fundamentos",
+      "title": "Fundamentos"
+    },
+    {
+      "id": "arquitetura",
+      "title": "Arquitetura"
+    },
+    {
+      "id": "processos",
+      "title": "Processos"
+    },
+    {
+      "id": "escalonamento",
+      "title": "Escalonamento"
+    },
+    {
+      "id": "memoria",
+      "title": "Memória"
+    },
+    {
+      "id": "concorrencia",
+      "title": "Concorrência"
+    },
+    {
+      "id": "arquivos",
+      "title": "Arquivos"
+    },
+    {
+      "id": "io",
+      "title": "E/S"
+    },
+    {
+      "id": "acesso",
+      "title": "Acesso"
+    },
+    {
+      "id": "virtualizacao",
+      "title": "Virtualização"
+    },
+    {
+      "id": "programacao",
+      "title": "Programação de sistemas"
+    },
+    {
+      "id": "administracao",
+      "title": "Administração"
+    },
+    {
+      "id": "seguranca",
+      "title": "Segurança"
+    }
+  ],
+  "glossary": [
+    {
+      "id": "cpu",
+      "term": "CPU",
+      "aliases": ["processor", "processador"],
+      "definition": "Hardware que executa instruções; pode compartilhar tempo entre tarefas.",
+      "lessonId": "os.fundamentos"
+    },
+    {
+      "id": "kernel",
+      "term": "Kernel",
+      "aliases": ["núcleo"],
+      "definition": "Parte privilegiada do SO que coordena recursos e proteção.",
+      "lessonId": "os.syscalls"
+    },
+    {
+      "id": "syscall",
+      "term": "Syscall",
+      "aliases": ["system call", "chamada de sistema"],
+      "definition": "Interface controlada para solicitar um serviço ao kernel.",
+      "lessonId": "os.syscalls"
+    },
+    {
+      "id": "pid",
+      "term": "PID",
+      "aliases": ["process identifier"],
+      "definition": "Identificador de processo em um contexto de identificadores, não endereço de memória.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "ppid",
+      "term": "PPID",
+      "aliases": ["parent process id"],
+      "definition": "Identificador do processo pai observado no contexto aplicável.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "processo",
+      "term": "Processo",
+      "aliases": ["process"],
+      "definition": "Instância de execução com contexto e recursos, distinta do arquivo de programa.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "boot",
+      "term": "Boot",
+      "aliases": ["inicialização", "startup"],
+      "definition": "Caminho de inicialização até o kernel, serviços e interação quando aplicável.",
+      "lessonId": "os.boot"
+    },
+    {
+      "id": "pagina",
+      "term": "Página",
+      "aliases": ["page"],
+      "definition": "Unidade de gestão da memória; não é o mesmo que um arquivo inteiro.",
+      "lessonId": "os.memoria"
+    },
+    {
+      "id": "swap",
+      "term": "Swap",
+      "aliases": ["área de troca"],
+      "definition": "Armazenamento de conteúdo de certas páginas fora da RAM; não é sinônimo de memória virtual.",
+      "lessonId": "os.memoria"
+    },
+    {
+      "id": "virtual-memory",
+      "term": "Memória virtual",
+      "aliases": ["virtual memory"],
+      "definition": "Abstração de endereços que permite tradução, proteção e compartilhamento controlado.",
+      "lessonId": "os.memoria"
+    },
+    {
+      "id": "cache",
+      "term": "Cache de páginas",
+      "aliases": ["page cache"],
+      "definition": "Conteúdo mantido em memória que pode evitar buscar novamente dados no armazenamento.",
+      "lessonId": "os.arquitetura"
+    },
+    {
+      "id": "user-space",
+      "term": "User space",
+      "aliases": ["espaço do usuário"],
+      "definition": "Domínio onde normalmente executam aplicações e bibliotecas, separado dos serviços privilegiados do kernel.",
+      "lessonId": "os.arquitetura"
+    },
+    {
+      "id": "ram",
+      "term": "RAM",
+      "aliases": ["random access memory", "memória física"],
+      "definition": "Memória física volátil para dados e código em uso; não equivale a arquivo persistente.",
+      "lessonId": "os.fundamentos"
+    },
+    {
+      "id": "programa",
+      "term": "Programa",
+      "aliases": ["program", "executable"],
+      "definition": "Código e dados que descrevem um trabalho; pode originar diferentes instâncias de execução.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "shell",
+      "term": "Shell",
+      "aliases": ["interpretador de comandos"],
+      "definition": "Programa que interpreta comandos e pode iniciar outros programas; não é sinônimo de kernel.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "buffer",
+      "term": "Buffer",
+      "aliases": ["área temporária"],
+      "definition": "Região de dados temporária usada para receber, preparar ou transferir conteúdo.",
+      "lessonId": "os.arquitetura"
+    },
+    {
+      "id": "io",
+      "term": "I/O",
+      "aliases": ["E/S", "entrada e saída", "input output"],
+      "definition": "Operações e coordenação de entrada/saída entre programas e recursos.",
+      "lessonId": "os.arquitetura"
+    },
+    {
+      "id": "abi",
+      "term": "ABI",
+      "aliases": ["application binary interface"],
+      "definition": "Convenções binárias de interação, como passagem de argumentos e retornos.",
+      "lessonId": "os.syscalls"
+    },
+    {
+      "id": "firmware",
+      "term": "Firmware",
+      "aliases": ["software da plataforma"],
+      "definition": "Software associado à plataforma que participa da preparação e inicialização do ambiente.",
+      "lessonId": "os.boot"
+    },
+    {
+      "id": "bootloader",
+      "term": "Bootloader",
+      "aliases": ["carregador de inicialização"],
+      "definition": "Software que carrega ou prepara a entrada do kernel em uma rota de boot.",
+      "lessonId": "os.boot"
+    },
+    {
+      "id": "init",
+      "term": "Init",
+      "aliases": ["primeiro programa de user space"],
+      "definition": "Programa inicial de user space no contexto de inicialização que organiza o início de serviços.",
+      "lessonId": "os.boot"
+    },
+    {
+      "id": "blocked",
+      "term": "Bloqueado",
+      "aliases": ["blocked", "waiting", "espera"],
+      "definition": "Estado conceitual de um processo que aguarda uma condição para poder continuar.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "namespace",
+      "term": "Namespace de PID",
+      "aliases": ["PID namespace"],
+      "definition": "Contexto de identificadores em que os PIDs são observados; números podem diferir entre contextos.",
+      "lessonId": "os.processos"
+    },
+    {
+      "id": "residencia",
+      "term": "Residência de memória",
+      "aliases": ["resident", "residency"],
+      "definition": "Presença de conteúdo de uma página em RAM no exemplo considerado.",
+      "lessonId": "os.memoria"
+    },
+    {
+      "id": "tlb",
+      "term": "TLB",
+      "aliases": ["translation lookaside buffer"],
+      "definition": "Cache de traduções de endereços usado pelo hardware em sistemas que o oferecem; não é simulado aqui.",
+      "lessonId": "os.memoria"
+    }
+  ]
+}

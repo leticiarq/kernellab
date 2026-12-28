@@ -4,6 +4,10 @@ import hooks from 'eslint-plugin-react-hooks';
 export default ts.config(
   { ignores: ['dist/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
+  {
+    files: ['scripts/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+  },
   ...ts.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

@@ -1,0 +1,205 @@
+{
+  "id": "os.boot",
+  "slug": "boot-do-firmware-a-sessao",
+  "module": "arquitetura",
+  "level": "iniciante",
+  "title": "Do firmware à sessão do usuário",
+  "summary": "Acompanhe uma inicialização conceitual e compare rotas de boot.",
+  "objectives": [
+    "Ordenar firmware, carregamento do kernel, init e sessão em um fluxo típico.",
+    "Explicar por que o fluxo de boot varia entre sistemas."
+  ],
+  "prerequisites": ["os.syscalls"],
+  "terms": [
+    "boot",
+    "bootloader",
+    "firmware",
+    "init",
+    "startup",
+    "inicializacao",
+    "sessao",
+    "EFI",
+    "UEFI"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Você liga a máquina, mas ainda não existe um editor em execução nem uma janela de login. Algum software precisa preparar o ambiente até que esses programas possam começar."
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "**Boot** é o processo de inicialização. **Firmware** é software associado à plataforma que prepara um ambiente inicial. Um **bootloader** carrega ou prepara a entrada do kernel. **Init** é o primeiro programa de user space em um contexto de inicialização e participa da organização de serviços."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Abrir um laboratório envolve preparar o prédio, liberar salas e iniciar as atividades. Isso ajuda a pensar em dependências. O limite: programas de inicialização podem executar trabalho em paralelo e algumas etapas podem ser combinadas."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "Um fluxo típico passa por firmware, bootloader, kernel, init/serviços e sessão. O kernel inicializa subsistemas e precisa alcançar um programa inicial. **Initramfs** é um ambiente inicial em memória que pode ajudar a chegar ao sistema principal. **Sessão** é um contexto de interação, por exemplo terminal ou ambiente gráfico; servidores podem nem ter uma sessão interativa.",
+      "diagram": {
+        "labels": [
+          "Firmware",
+          "Bootloader / carregamento",
+          "Kernel",
+          "Init e serviços",
+          "Sessão quando aplicável"
+        ],
+        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Exemplo: um firmware escolhe uma entrada que carrega um bootloader; este prepara o kernel e um ambiente inicial. Depois o kernel alcança init e serviços preparam login. Em outra rota, EFI stub permite que o kernel seja carregado como executável EFI, sem um bootloader convencional separado."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Se uma máquina usa EFI stub, a ausência de um bootloader convencional separado prova que ela não pode iniciar o kernel?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Alterne entre rota convencional e EFI stub. Compare o que permanece necessário e o que é combinado. O desenho não inicia a máquina nem altera configuração de boot."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "Mudar a rota altera a organização do carregamento, não elimina a necessidade de alcançar o kernel e um programa inicial apropriado. Distribuição, firmware e configuração mudam os detalhes."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Uma cadeia de inicialização executa software antes da sessão. Escolher componentes confiáveis e configurações corretas importa. Essa aula não configura Secure Boot nem afirma verificar autenticidade do firmware; apenas localiza responsabilidades."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Considere uma falha ao carregar o programa init. Seria correto culpar primeiro uma aplicação que só deveria iniciar depois do login? Localize a dependência antes de conferir a resposta."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "Investigue a etapa alcançada e sua dependência: disponibilidade do sistema de arquivos, binário inicial e seus requisitos podem importar. O fluxo não é universal e uma sessão gráfica não é obrigatória para um SO funcionar."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Fontes explicam EFI stub e possíveis falhas de init. Próxima aula: [programas e processos](#/learning/programas-e-processos)."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "boot-do-firmware-a-sessao-activity",
+      "kind": "conceptual",
+      "title": "Compare condições e explique a diferença",
+      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
+      "href": "#/explorer",
+      "futureIntegration": "Futuro laboratório de boot deve usar ambiente explicitamente isolado; esta atividade só compara dependências.",
+      "variants": [
+        {
+          "id": "loader",
+          "label": "Rota convencional",
+          "diagram": {
+            "labels": [
+              "Firmware",
+              "Bootloader",
+              "Kernel",
+              "Init/serviços",
+              "Sessão"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O bootloader é um componente separado neste exemplo; initramfs e paralelismo foram omitidos no desenho."
+        },
+        {
+          "id": "efi",
+          "label": "EFI stub",
+          "diagram": {
+            "labels": [
+              "Firmware EFI",
+              "Kernel com EFI stub",
+              "Init/serviços",
+              "Sessão"
+            ],
+            "caption": "Representação conceitual; não executa o sistema operacional."
+          },
+          "explanation": "O stub participa das tarefas de carregamento. Não há exigência de um bootloader convencional separado nesta rota."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "boot-predict",
+      "placement": "prediction",
+      "question": "Sem bootloader convencional separado, EFI stub pode viabilizar a entrada do kernel?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Não, todo sistema exige um bootloader convencional separado.",
+          "feedback": "Um fluxo típico não é uma obrigação universal. EFI stub é um exemplo de combinação de responsabilidades."
+        },
+        {
+          "id": "correct",
+          "label": "Sim, esse é um caminho de inicialização possível.",
+          "feedback": "Correto: o stub permite outro arranjo de carregamento; os detalhes dependem da plataforma."
+        }
+      ]
+    },
+    {
+      "id": "boot-apply",
+      "placement": "activity",
+      "question": "Se o sistema não alcança init, qual análise é mais coerente?",
+      "correct": "correct",
+      "options": [
+        {
+          "id": "wrong",
+          "label": "Assumir que o editor de texto pós-login falhou primeiro.",
+          "feedback": "O editor pós-login depende de etapas anteriores. A ausência de init pede investigação anterior à sessão."
+        },
+        {
+          "id": "correct",
+          "label": "Verificar as dependências dessa etapa antes de culpar um aplicativo pós-login.",
+          "feedback": "Correto: causa e dependência devem respeitar a etapa alcançada, sem concluir a partir de um fluxo inexistente."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "efi",
+      "title": "Kernel — The EFI Boot Stub",
+      "url": "https://docs.kernel.org/admin-guide/efi-stub.html",
+      "author": "Comunidade de desenvolvimento do kernel Linux",
+      "section": "Introdução e variação sem bootloader convencional",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "init",
+      "title": "Kernel — No working init found",
+      "url": "https://docs.kernel.org/admin-guide/init.html",
+      "author": "Andreas Mohr e Cristian Souza",
+      "section": "Dependências para alcançar init",
+      "consulted": "2026-12-28"
+    }
+  ]
+}
