@@ -1,3 +1,6 @@
+import { OSExplorer } from '../features/explorer/OSExplorer';
+import { ArchitectureLesson } from '../features/explorer/ArchitectureLesson';
+import { nodes } from '../content/architectureNodes';
 import { useEffect, useState, useRef } from 'react';
 import { Foundation } from '../features/Foundation';
 import { Home } from '../features/Home';
@@ -10,7 +13,7 @@ import { Button } from '../components/ui';
 const links: { route: string; label: string; icon: IconName }[] = [
   { route: '/', label: 'Início', icon: 'home' },
   { route: '/learning/clock', label: 'Aprender', icon: 'book' },
-  { route: '/explorer', label: 'Explorar sessões', icon: 'layers' },
+  { route: '/explorer', label: 'OS Explorer', icon: 'layers' },
   { route: '/foundation', label: 'Experimentar', icon: 'play' },
   { route: '/design-system', label: 'Galeria de componentes', icon: 'palette' },
 ];
@@ -22,8 +25,16 @@ export function App() {
   const menuRef = useRef<HTMLButtonElement>(null);
   const [sessions] = useState(createDemoSessions);
   const { theme, toggle, notice } = useTheme();
+  const [path, query] = route.split('?');
+  const concept = nodes.find(
+    (node) => path === `/learning/architecture/${node.id}`,
+  );
+  const initialNode = nodes.find(
+    (node) => node.id === new URLSearchParams(query).get('node'),
+  )?.id;
   const title =
-    links.find((link) => link.route === route)?.label ??
+    concept?.label ??
+    links.find((link) => link.route === path)?.label ??
     'Página não encontrada';
   useEffect(() => {
     const update = () => {
@@ -37,7 +48,7 @@ export function App() {
     document.title = `${title} · KernelLab`;
     window.scrollTo(0, 0);
     document.getElementById('main')?.focus({ preventScroll: true });
-  }, [title]);
+  }, [title, route]);
   return (
     <div className="app-shell">
       <a
@@ -85,7 +96,7 @@ export function App() {
             <a
               key={link.route}
               href={`#${link.route}`}
-              aria-current={route === link.route ? 'page' : undefined}
+              aria-current={path === link.route ? 'page' : undefined}
             >
               <Icon name={link.icon} />
               {link.label}
@@ -115,9 +126,13 @@ export function App() {
         <main id="main" tabIndex={-1}>
           {route === '/' ? (
             <Home sessions={sessions} />
-          ) : route === '/foundation' || route === '/explorer' ? (
+          ) : path === '/foundation' ? (
             <Foundation sessions={sessions} />
-          ) : route === '/learning/clock' ? (
+          ) : path === '/explorer' ? (
+            <OSExplorer key={route} initialNode={initialNode} />
+          ) : concept ? (
+            <ArchitectureLesson id={concept.id} />
+          ) : path === '/learning/clock' ? (
             <ClockLesson />
           ) : route === '/design-system' ? (
             <Gallery />
