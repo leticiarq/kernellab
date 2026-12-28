@@ -1,5 +1,5 @@
 import type { Result, Action } from './types';
-/** Extension contract only: no subsystem is registered or executed yet. */
+/** Pure subsystem contract. Processes are composed by the virtual computer; other subsystems remain extension points. */
 export type SubsystemName =
   'processes' | 'memory' | 'files' | 'permissions' | 'scheduling';
 export interface Subsystem<S, A extends { readonly type: string }> {
