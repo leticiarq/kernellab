@@ -116,6 +116,18 @@ export function Home({
           Explorar arquitetura
         </a>
       </section>
+      <section className="available">
+        <div>
+          <h2>Process Manager</h2>
+          <p>
+            Processos e threads virtuais com CPU, espera, zumbis e adoção pelo
+            init.
+          </p>
+        </div>
+        <a className="button secondary" href="#/processes">
+          Experimentar processos
+        </a>
+      </section>
       <details className="planned">
         <summary>Conheça os módulos planejados</summary>
         <p>

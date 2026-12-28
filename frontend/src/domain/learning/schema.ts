@@ -144,6 +144,9 @@ export function validateCatalog(input: unknown): string[] {
           !['conceptual', 'educational-trace', 'simulator'].includes(
             String(exp.kind),
           ) ||
+          (exp.model !== undefined &&
+            (exp.model !== 'processes' || exp.kind !== 'simulator')) ||
+          (exp.kind === 'simulator' && exp.model !== 'processes') ||
           !text(exp.title) ||
           !text(exp.instructions) ||
           !text(exp.futureIntegration) ||
@@ -212,6 +215,8 @@ export function validateCatalog(input: unknown): string[] {
     '#/glossary',
     '#/explorer',
     '#/foundation',
+    '#/processes',
+    '#/computer',
     '#/design-system',
     '#/learning/clock',
   ]);

@@ -55,3 +55,14 @@ it('rejects unsupported schema, cycles, duplicate identities and unsafe referenc
   unsafe.lessons[0].references[0].url = 'javascript:alert(1)';
   expect(validateCatalog(unsafe).length).toBeGreaterThan(0);
 });
+
+it('rejects unsupported functional experiment models and labels without a working adapter', () => {
+  const invalid = structuredClone(catalog);
+  invalid.lessons[0].experiments[0].kind = 'simulator';
+  expect(validateCatalog(invalid).length).toBeGreaterThan(0);
+  const unsupported = structuredClone(catalog);
+  (
+    unsupported.lessons[4].experiments[0] as unknown as { model: string }
+  ).model = 'host';
+  expect(validateCatalog(unsupported).length).toBeGreaterThan(0);
+});

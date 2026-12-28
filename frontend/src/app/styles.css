@@ -5,6 +5,7 @@
 @import './experiences.css';
 @import './explorer.css';
 @import './learning.css';
+@import './processes.css';
 footer {
   margin: var(--space-5) var(--space-7);
   padding-top: var(--space-5);
