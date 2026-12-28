@@ -1,6 +1,6 @@
 # Arquitetura conceitual
 
-Status: proposta para implementação incremental; nenhum componente existe nesta etapa. Decisões iniciais: [ADR 0001](decisions/0001-static-simulation.md); [índice de ADRs](decisions/README.md).
+Status: fundação de relógio/sessões implementada na etapa 02; algoritmos e módulos completos continuam propostos. Consulte [contratos implementados](foundation.md). Decisões iniciais: [ADR 0001](decisions/0001-static-simulation.md); [índice de ADRs](decisions/README.md).
 
 ## Camadas e dependências
 

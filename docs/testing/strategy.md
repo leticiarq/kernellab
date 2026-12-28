@@ -1,6 +1,6 @@
 # Estratégia de testes e acessibilidade
 
-Este documento define verificações futuras. Na etapa documental não há suítes, build ou aplicação a executar. Evidências e comandos efetivamente executados ficam em [STATE.md](../../STATE.md).
+Este documento define a estratégia geral. A etapa 02 já configura Vitest/Testing Library, Playwright, ESLint, Prettier, TypeScript e build; as experiências futuras ampliam essa cobertura. Evidências e comandos efetivamente executados ficam em [STATE.md](../../STATE.md).
 
 ## Camadas
 
