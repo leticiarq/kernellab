@@ -1,4 +1,9 @@
 import {
+  configureIntegrated,
+  integratedTick,
+  syncEligibility,
+} from '../scheduling/integrated';
+import {
   COMPUTER_IMPORT_BYTES,
   utf8Bytes,
   serializeComputer,
@@ -55,8 +60,38 @@ export function stepComputer(
       ? clockStep(state.kernel, { type: 'tick' })
       : success(state.kernel);
   if (!kernel.ok) return kernel;
-  const processes = processStep(state.processes, action.value, policy);
+  let scheduling = state.scheduling;
+  let processes;
+  if (action.value.type === 'scheduler.configure') {
+    const configured = configureIntegrated(state, action.value);
+    if (!configured.ok) return configured;
+    scheduling = configured.value;
+    processes = success({
+      state: state.processes,
+      events: [
+        {
+          type: 'scheduler.configured',
+          message:
+            'Scheduler configurado; novos orçamentos adicionais, sem alterar estados ou CPU acumulada.',
+        },
+      ],
+    });
+  } else if (scheduling && action.value.type === 'tick') {
+    const scheduled = integratedTick(state);
+    if (!scheduled.ok) return scheduled;
+    scheduling = scheduled.value.scheduling;
+    processes = success({
+      state: scheduled.value.state,
+      events: scheduled.value.events,
+    });
+  } else processes = processStep(state.processes, action.value, policy);
   if (!processes.ok) return processes;
+  if (
+    scheduling &&
+    action.value.type !== 'tick' &&
+    action.value.type !== 'scheduler.configure'
+  )
+    scheduling = syncEligibility(scheduling, processes.value.state);
   const drafts =
     action.value.type === 'tick'
       ? [
@@ -85,6 +120,7 @@ export function stepComputer(
       nextEvent: sequence,
       journal: [...state.journal, action.value],
       journalBytes,
+      ...(scheduling ? { scheduling } : {}),
     }),
   );
 }

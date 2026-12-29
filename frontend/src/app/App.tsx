@@ -1,10 +1,12 @@
+import { SchedulingStore } from '../simulators/SchedulingStore';
+import { SchedulingPlayground } from '../features/scheduling/SchedulingPlayground';
 import { ComputerScope } from '../simulators/ComputerStore';
 import { ProcessManager } from '../features/processes/ProcessManager';
 import { ComputerInspector } from '../features/processes/ComputerInspector';
 import catalog from '../content/learning/catalog';
 import { LearningStore } from '../services/LearningStore';
 import { LearningIndex } from '../features/learning/LearningIndex';
-import { LessonPage } from '../features/learning/LessonPage';
+import { lazy, Suspense } from 'react';
 import { Glossary } from '../features/learning/Glossary';
 import { OSExplorer } from '../features/explorer/OSExplorer';
 import { ArchitectureLesson } from '../features/explorer/ArchitectureLesson';
@@ -12,14 +14,23 @@ import { nodes } from '../content/architectureNodes';
 import { useEffect, useState, useRef } from 'react';
 import { Foundation } from '../features/Foundation';
 import { Home } from '../features/Home';
-import { Gallery } from '../features/Gallery';
+
 import { createDemoSessions } from '../services/demoSessions';
 import { useTheme } from '../services/theme';
 import { Icon, type IconName } from '../components/Icon';
 import { Button } from '../components/ui';
+const LessonPage = lazy(() =>
+  import('../features/learning/LessonPage').then((module) => ({
+    default: module.LessonPage,
+  })),
+);
+const Gallery = lazy(() =>
+  import('../features/Gallery').then((module) => ({ default: module.Gallery })),
+);
 const links: { route: string; label: string; icon: IconName }[] = [
   { route: '/', label: 'Início', icon: 'home' },
   { route: '/learning', label: 'Aprender', icon: 'book' },
+  { route: '/scheduling', label: 'Escalonamento de CPU', icon: 'play' },
   { route: '/processes', label: 'Process Manager', icon: 'layers' },
   { route: '/explorer', label: 'OS Explorer', icon: 'layers' },
   { route: '/foundation', label: 'Experimentar', icon: 'play' },
@@ -32,6 +43,7 @@ export function App() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const [sessions] = useState(createDemoSessions);
+  const [scheduler] = useState(() => new SchedulingStore());
   const [computers] = useState(() => {
     const scope = new ComputerScope();
     return {
@@ -167,6 +179,8 @@ export function App() {
             <Home sessions={sessions} learning={learning} />
           ) : path === '/foundation' ? (
             <Foundation sessions={sessions} />
+          ) : path === '/scheduling' ? (
+            <SchedulingPlayground store={scheduler} />
           ) : path === '/processes' ? (
             <ProcessManager
               free={computers.free}
@@ -181,16 +195,20 @@ export function App() {
           ) : path === '/glossary' ? (
             <Glossary />
           ) : lesson ? (
-            <LessonPage
-              key={lesson.id}
-              lesson={lesson}
-              store={learning}
-              resume={new URLSearchParams(query).get('resume') === '1'}
-            />
+            <Suspense fallback={<p role="status">Carregando aula…</p>}>
+              <LessonPage
+                key={lesson.id}
+                lesson={lesson}
+                store={learning}
+                resume={new URLSearchParams(query).get('resume') === '1'}
+              />
+            </Suspense>
           ) : concept ? (
             <ArchitectureLesson id={concept.id} />
           ) : route === '/design-system' ? (
-            <Gallery />
+            <Suspense fallback={<p role="status">Carregando galeria…</p>}>
+              <Gallery />
+            </Suspense>
           ) : (
             <>
               <h1>Página não encontrada</h1>

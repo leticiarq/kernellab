@@ -49,7 +49,9 @@ export function ComputerInspector({
         Tick pelo inspetor
       </Button>
       <p role="status">{message}</p>
-      <Alert>{diagnostics(state.processes)}</Alert>
+      <Alert>
+        {state.scheduling?.trace.at(-1)?.reason ?? diagnostics(state.processes)}
+      </Alert>
       <a href="#/processes">Abrir Process Manager (selecione modo integrado)</a>
     </section>
   );

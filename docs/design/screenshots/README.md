@@ -41,3 +41,12 @@ Capturas reais da etapa 06-P em 2026-12-28, sem edição:
 - [Processos escuros, 360 px](processes-dark-360.png).
 
 Inspecionados cenário zumbi, árvore, propriedades, status de saída, tabela, regras de transição e eventos. Comparação com a referência preserva blush/ameixa, rosé/sálvia, serifada editorial e molduras suaves. Removidos controles repetidos para registros terminados; o painel explica coleta pelo pai. Init oferece somente a ação permitida de espera/coleta. Tabelas têm scroll próprio em telas estreitas; estados são identificados por texto, sem depender de cor. A matriz também cobre 768 px, ambos os temas e reduced motion. Capturas feitas após retornar ao topo evitam deslocamento artificial da sidebar fixa no full-page screenshot. Wordmark e fontes continuam nos fallbacks documentados.
+
+## Escalonamento de CPU
+
+Capturas reais da etapa 07-S em 2026-12-28, sem editar imagens:
+
+- [Comparação clara em 1440 px](scheduling-light-1440.png).
+- [Comparação escura em 360 px](scheduling-dark-360.png).
+
+Inspecionados formulário editável, quantum condicional, controles, dois Gantts, escala [início,fim), fila e métricas. Paleta rosé/ameixa/sálvia, serifada editorial e fontes locais/fallbacks preservados. A escala foi ajustada para mostrar a carga inicial inteira em cada painel desktop; no mobile, tabelas e gráficos têm scroll próprio e comparação fica vertical. Utilização/throughput indicam intervalo real, não estatísticas decorativas; estados e IDs são textuais além das cores. O checkbox usa primary da marca. A matriz também verifica 768 px, ambos os temas, reduced motion e três navegadores. Nenhum símbolo ou fonte oficial ausente foi inventado.

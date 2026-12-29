@@ -12,4 +12,9 @@ export const serializeComputer = (
   config: ComputerConfig,
   actions: readonly ComputerAction[],
 ) =>
-  JSON.stringify({ schema: 'kernellab.computer', version: 2, config, actions });
+  JSON.stringify({
+    schema: 'kernellab.computer',
+    version: actions.some((a) => a.type === 'scheduler.configure') ? 3 : 2,
+    config,
+    actions,
+  });

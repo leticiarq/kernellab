@@ -11,4 +11,6 @@
 
 | [0007](0007-process-manager.md) | Implementada | Processos/threads, CPU provisória e composição atômica com journal v2 |
 
+| [0008](0008-cpu-scheduling.md) | Implementada | Seis políticas, trace/métricas, comparação e integração opt-in com replay v3 |
+
 Novas ADRs devem registrar contexto, alternativas, decisão, consequências, estado e data. Revisões preservam o histórico e apontam eventual substituição. Aceita para planejamento não significa implementada.

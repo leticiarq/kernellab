@@ -23,6 +23,11 @@ export function processStep(
   action: ComputerAction,
   policy: SchedulingPolicy = provisionalFIFO,
 ): Result<{ state: ProcessState; events: EventDraft[] }> {
+  if (action.type === 'scheduler.configure')
+    return fail(
+      'COMPOSITION_ONLY',
+      'Configure o scheduler pela composição do computador.',
+    );
   const state: ProcessState = {
     ...previous,
     items: previous.items.map((p) => ({
@@ -86,6 +91,20 @@ export function processStep(
         p.threads.find((t) => t.state === 'executando') ??
         p.threads.find((t) => t.state === 'pronto');
       if (!thread) return fail('SCHEDULER_THREAD', 'Nenhuma thread elegível.');
+      const previousRunner = state.items.find(
+        (item) => item.state === 'executando' && item.pid !== pid,
+      );
+      if (previousRunner) {
+        previousRunner.state = 'pronto';
+        previousRunner.threads.forEach((t) => {
+          if (t.state === 'executando') t.state = 'pronto';
+        });
+        emit(
+          'cpu.preempted',
+          previousRunner.pid,
+          `PID ${previousRunner.pid} devolveu a CPU e permanece pronto.`,
+        );
+      }
       p.state = 'executando';
       thread.state = 'executando';
       p.cpuTicks++;

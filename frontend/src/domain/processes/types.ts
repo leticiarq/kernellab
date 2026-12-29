@@ -1,3 +1,5 @@
+import type { ConfigureScheduler } from '../scheduling/configuration';
+import type { IntegratedSchedule } from '../scheduling/integrated';
 import type { Snapshot, Config } from '../types';
 export type ExecutionState =
   'novo' | 'pronto' | 'executando' | 'bloqueado' | 'suspenso' | 'terminado';
@@ -55,7 +57,8 @@ export type ProcessAction =
   | { type: 'process.wake'; pid: number; event: string }
   | { type: 'process.terminate'; pid: number; code: number }
   | { type: 'process.wait'; pid: number; child: number };
-export type ComputerAction = ProcessAction | { type: 'tick' };
+export type ComputerAction =
+  ProcessAction | { type: 'tick' } | ConfigureScheduler;
 export interface EventDraft {
   type: string;
   pid?: number;
@@ -75,6 +78,7 @@ export interface ComputerState {
   nextEvent: number;
   journal: ComputerAction[];
   journalBytes: number;
+  scheduling?: IntegratedSchedule;
 }
 export type ComputerConfig = Config;
 export interface SchedulingPolicy {

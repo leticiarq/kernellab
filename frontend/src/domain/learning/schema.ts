@@ -145,8 +145,10 @@ export function validateCatalog(input: unknown): string[] {
             String(exp.kind),
           ) ||
           (exp.model !== undefined &&
-            (exp.model !== 'processes' || exp.kind !== 'simulator')) ||
-          (exp.kind === 'simulator' && exp.model !== 'processes') ||
+            (!['processes', 'scheduling'].includes(String(exp.model)) ||
+              exp.kind !== 'simulator')) ||
+          (exp.kind === 'simulator' &&
+            !['processes', 'scheduling'].includes(String(exp.model))) ||
           !text(exp.title) ||
           !text(exp.instructions) ||
           !text(exp.futureIntegration) ||
@@ -216,6 +218,7 @@ export function validateCatalog(input: unknown): string[] {
     '#/explorer',
     '#/foundation',
     '#/processes',
+    '#/scheduling',
     '#/computer',
     '#/design-system',
     '#/learning/clock',

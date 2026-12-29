@@ -128,6 +128,18 @@ export function Home({
           Experimentar processos
         </a>
       </section>
+      <section className="available">
+        <div>
+          <h2>Escalonamento de CPU</h2>
+          <p>
+            Compare seis políticas na mesma carga e explique Gantt, fila e
+            métricas calculadas.
+          </p>
+        </div>
+        <a className="button secondary" href="#/scheduling">
+          Comparar escalonamento
+        </a>
+      </section>
       <details className="planned">
         <summary>Conheça os módulos planejados</summary>
         <p>

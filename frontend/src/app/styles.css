@@ -6,6 +6,7 @@
 @import './explorer.css';
 @import './learning.css';
 @import './processes.css';
+@import './scheduling.css';
 footer {
   margin: var(--space-5) var(--space-7);
   padding-top: var(--space-5);
