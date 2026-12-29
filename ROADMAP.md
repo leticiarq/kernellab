@@ -22,3 +22,5 @@ Planejamento em 2026-12-28. Etapas 00/01 documentais e 02 / v0.1 de fundação e
 Critério transversal: cada unidade deve cumprir o modelo educacional; dados sintéticos são identificados e funcionalidades calculam os resultados. Não promover etapa com botões inertes, alegações técnicas falsas ou validações obrigatórias pendentes sem explicitar bloqueio. Datas, escopo detalhado das trilhas futuras e eventuais mudanças de prioridade serão revisados com evidências da etapa anterior.
 
 Próxima etapa recomendada: 08-M, alocação/liberação de memória atômicas, preservando a proveniência educacional do Explorer até existir um projetor de eventos testado. A decisão de licença continua pendente e deve ocorrer antes de contribuições externas/distribuição, no máximo como gate de v1.0.
+
+Manutenção da PR #8 (2026-12-29): o E2E de identidade passa a aguardar o título específico de cada rota antes das verificações de layout/Axe, incluindo aula e galeria carregadas sob demanda. Escopo restrito à validação da etapa 07-S; resultados e limitações em STATE.md.

@@ -14,14 +14,18 @@ test('themes, accessible gallery, keyboard tabs, dialog focus and responsive lay
   for (const theme of ['dark', 'light']) {
     if (theme === 'light')
       await page.getByRole('button', { name: 'Ativar tema claro' }).click();
-    for (const route of [
-      '/',
-      '/learning/clock',
-      '/foundation',
-      '/design-system',
+    for (const [route, heading] of [
+      ['/', 'Entenda o sistema. Experimente cada camada.'],
+      ['/learning/clock', 'Por que precisamos de um sistema operacional?'],
+      ['/foundation', 'Fundação do kernel educacional'],
+      ['/design-system', 'Uma linguagem para experimentar.'],
     ]) {
       await page.goto(`./#${route}`);
       await expect(page.locator('main')).toBeFocused();
+      // O foco chega ao shell antes dos chunks de aula/galeria.
+      await expect(
+        page.getByRole('heading', { level: 1, name: heading, exact: true }),
+      ).toBeVisible();
       for (const width of [360, 768, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         expect(

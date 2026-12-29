@@ -93,3 +93,18 @@ Confundir métricas finais/parciais ou aplicar espera sem I/O ao modo integrado:
 ## 9. Próxima etapa recomendada
 
 08-M: Memory Manager com demanda/alocação/residência distintas e alocação/liberação compostas atomicamente com criação/término; completar suas aulas com experimentos antes de encerrar. Antes de MLQ/MLFQ, definir filas, regras de movimento, envelhecimento e quantum em ADR e novos oráculos. Validar a investigação/explicações de métricas com iniciantes.
+
+
+## Manutenção da PR #8 — 2026-12-29
+
+**Resumo e diagnóstico:** PR #8 aberta, mergeável e sem comentários; PR #7 anterior também sem comentários/revisões na consulta. Árvore local inicialmente limpa na branch da etapa `feat/07-cpu-scheduling`, HEAD `81a6366`, igual ao remoto. A execução remota `52427233884` passou instalação, check e instalação dos browsers; falhou no E2E de identidade em Chromium com `page-has-heading-one` (50/51 aprovados, falha repetida no retry). Não havia conflito de Git a resolver.
+
+**Arquivos e decisão:** `frontend/e2e/identity.spec.ts` agora aguarda o h1 específico de cada rota após conferir o foco de main, antes das medições responsivas, Axe e capturas. O foco do shell não garante conclusão de imports dinâmicos. Sem espera fixa, aumento de retries, exclusão de regras Axe ou alteração no produto. ROADMAP.md registra esta manutenção, sem iniciar a etapa 08.
+
+**Evidência controlada:** interceptação do chunk `Gallery-*.js` em Chromium manteve o fallback visível; main já estava focado e o Axe retornou `page-has-heading-one`. Liberar o chunk e aguardar o título real resultou em zero violações. Experimento de diagnóstico executado em memória, sem arquivo adicional no produto.
+
+**Validação:** `npm run check` com Node 22.24.0 aprovado: ESLint, Prettier, typecheck aplicação/domínio, 75 testes em 14 arquivos, oito aulas/13 módulos e build estático. E2E direcionado de identidade aprovado inicialmente em Chromium/Firefox; WebKit não iniciou nessa tentativa porque seu wrapper substitui LD_LIBRARY_PATH. A suíte completa foi reexecutada com as quatro bibliotecas já existentes em `/tmp/kernellab-browser-libs` via LD_PRELOAD, sem instalar pacotes do sistema. `CI=1 npm run test:e2e`: **51/51 aprovados** em Chromium, Firefox e WebKit (4,1 min), sem retry reportado. `git diff --check` aprovado.
+
+**Critérios, riscos e limites:** a auditoria passa a verificar a página carregada e o título exato impede aceitar a rota anterior ou o fallback como pronta. Todos os gates de acessibilidade e responsividade permanecem. Títulos alterados no produto exigem atualizar a expectativa correspondente. A transição de carregamento não é certificada por esta auditoria de páginas completas. Sem mudanças em motores, contratos, conteúdo ou dependências; os limites pedagógicos, licença pendente e próxima etapa 08-M permanecem.
+
+**Commit e próxima ação:** correção e registro em commit de manutenção nesta mesma branch da PR (hash consultável no git log). Publicação bloqueada pela revisão automática: AGENTS.md exige autorização explícita para publicar, e o pedido de correção não foi considerado autorização de envio. Push aguarda autorização da autora; nenhum envio, merge ou deploy realizado. Após autorização, enviar esta branch sem force push e conferir a nova CI.
