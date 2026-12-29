@@ -33,3 +33,12 @@ export function freeze<T>(value: T): T {
   }
   return value;
 }
+
+/** Internal snapshots are deeply sealed; skip already-sealed branches during replay. */
+export function seal<T>(value: T): T {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.values(value).forEach(seal);
+    Object.freeze(value);
+  }
+  return value;
+}
