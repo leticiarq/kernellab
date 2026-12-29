@@ -1,85 +1,95 @@
 # Estado do KernelLab
 
-Atualização: 2026-12-28. Etapa: **06-P — Process Manager**. Branch: `feat/06-process-simulator`. Base: `48498b2`, contendo fundação, identidade, Explorer e Learning. As etapas 07-S e 08-M permanecem futuras; esta entrega não conclui automaticamente os itens antigos de algoritmos do roadmap.
+Atualização: 2026-12-28. Etapa: **07-S — escalonamento de CPU**. Branch: `feat/07-cpu-scheduling`. Base: `8fd8f3f`, com etapa 06 completa. PR #7 consultado no início: mergeado, sem comentários/reviews. Memória da etapa 08 e MLQ/MLFQ permanecem futuros.
 
 ## 1. Resumo da implementação
 
-Motor funcional de processos/threads virtuais, com seis estados, PID/PPID/TID estáveis, árvore, proprietário, demanda de memória, prioridade e CPU lógica. Criar, iniciar, bloquear por evento, despertar, suspender, retomar, encerrar e esperar/coletar filho mudam o estado real do modelo. CPU única com FIFO provisório por processo; uma thread recebe CPU por tick.
+Motor determinístico com FCFS, SJF não preemptivo, SRTF, Round Robin e prioridade com/sem preempção. Recebe tarefas declaradas, valida limites e calcula trace por tick, fila, ociosidade, fatias [start,end) e métricas projetadas do mesmo histórico. Sem I/O, custo de contexto ou scheduler Linux real no playground.
 
-Process Manager em `/#/processes` integra árvore clicável, tabela filtrável, CPU/filas, regras de transição, propriedades, timeline, criação e ações contextuais, tick/reset e export/import. Modo livre é independente; modo integrado compartilha o mesmo store com o inspetor e `/#/computer`. Quatro cenários executam listas reais de ações: pai aguarda filho, órfão, zumbi e CPU-bound.
+`/#/scheduling` oferece carga editável, algoritmo/quantum condicional, passo/voltar/reset/execução completa, Gantt com escala/tabela textual, CPU/fila/explicação, métricas, cenários guiados e carga livre. Comparação lado a lado usa a mesma carga sem alterá-la; editar limpa resultados anteriores.
 
-A aula de processos foi completada para os mecanismos entregues; nova aula de investigação de lentidão demonstra disputa por CPU, visibilidade e disponibilidade. Ambas embutem instância isolada do mesmo motor, além de comparações conceituais rotuladas. Catálogo passa a sete aulas, mantendo os demais módulos planejados.
+Process Manager compartilha o seletor e pode configurar política/orçamentos adicionais por processo. Bloqueados/suspensos e threads preservados; preempção mantém CPU única e conclusão usa término/wait/coleta existentes atomicamente. Export configurado v3, replay v2 legado preservado. Aula de escalonamento completa com experimento funcional próprio; catálogo agora tem oito aulas e 35 termos. Leitor/galeria carregados por rota, sem novas dependências.
 
 ## 2. Arquivos criados e modificados
 
-Criados:
+Criados: `frontend/src/domain/scheduling/{types,validation,decision,engine,configuration,integrated}.ts`, `simulators/SchedulingStore.ts`, `content/schedulingScenarios.ts`, `app/scheduling.css`, `visualizations/ScheduleGantt.tsx`; componentes em `features/scheduling/{PolicyFields,TaskEditor,SchedulePlayback,ScheduleResult,SchedulingPlayground,ProcessSchedulerPanel,SchedulingLessonLab}.tsx`.
 
-- `frontend/src/domain/processes/{types,actions,state,queries,validation,scheduler,manager,lifecycle,computer,serialization}.ts`: contratos, regras, validação, composição, eventos e serialização.
-- `frontend/src/simulators/ComputerStore.ts` e `frontend/src/content/processScenarios.ts`: sessões e cenários por replay.
-- `frontend/src/features/processes/{ProcessManager,ProcessTree,ProcessTable,ProcessProperties,ProcessControls,ProcessCreate,ProcessTransitions,ComputerInspector,ProcessLearningLab}.tsx` e `frontend/src/app/processes.css`.
-- `frontend/src/content/learning/lessons/investigar-lentidao.json`.
-- `frontend/src/tests/processes.test.ts`, `processBoundaries.test.ts` e `ProcessUI.test.tsx` e `frontend/e2e/processes.spec.ts`.
-- `docs/architecture/process-manager.md`, `docs/architecture/decisions/0007-process-manager.md` e duas capturas em `docs/design/screenshots/processes-{light-1440,dark-360}.png`.
+Conteúdo novo em `content/learning/lessons/escalonamento-de-cpu.json`. Testes novos `tests/scheduling.test.ts`, `tests/integratedScheduling.test.ts`, `tests/SchedulingUI.test.tsx` e `e2e/scheduling.spec.ts`. Guia `docs/architecture/cpu-scheduling.md`, ADR 0008 e duas capturas `docs/design/screenshots/scheduling-{light-1440,dark-360}.png`.
 
-Modificados: App, styles, Home, ConceptExperiment, catálogo/agregador e aula programas-e-processos; tipos/schema/testes de Learning e título do teste E2E de aulas; comentário do contrato Subsystem. Documentação: README, ROADMAP, STATE, índice de ADRs, overview/foundation/learning-platform, threat-model, strategy e índice das capturas. AGENTS/CLAUDE permanecem compatíveis e não precisaram ser alterados. Sem dependências novas, alteração de lockfile ou alteração do workflow CI existente. Os commits fornecem o inventário exato.
+Modificados: tipos comuns/freeze; composição/ações/tipos/preempção/serialização de processos e ComputerStore; App/styles/Home; Process Manager/propriedades/inspetor; schema/tipos/renderer de experimentos; catálogo/glossário e aulas de processos/lentidão. Documentação README/ROADMAP/STATE, overview/foundation/process-manager/learning-platform, índice ADRs, threat-model, strategy e índice das capturas atualizados. AGENTS/CLAUDE permanecem compatíveis. Package.json, lockfile e CI não exigiram mudanças. Inventário exato nos commits.
 
 ## 3. Decisões técnicas
 
-[ADR 0007](docs/architecture/decisions/0007-process-manager.md) e [contrato detalhado](docs/architecture/process-manager.md):
+[ADR 0008](docs/architecture/decisions/0008-cpu-scheduling.md) e [contrato completo](docs/architecture/cpu-scheduling.md):
 
-- Preservado relógio/SessionStore/export `kernellab.session` v1. Composição nova combina Snapshot do relógio, ProcessState, eventos globais e journal limitado. `kernellab.computer` v2 exporta config+ações; import reconstrói tudo por replay e só publica o resultado completo. Sem migração implícita ou snapshots serializados confiados.
-- Fachada `processManager` implementa Subsystem; domínio e stores sem React/DOM/host. Validação de ações desconhecidas/parâmetros e estados; candidato privado, invariantes e commit atômico. Snapshots profundamente congelados, referências anteriores preservadas, assinantes notificados só após sucesso. UI usa useSyncExternalStore; hooks guardam seleção/filtros/campos, sem duplicar regras.
-- Init PID 1/PPID 0 é protegido, bloqueado e não escalonado. Pai deve estar vivo; árvore não aceita alteração arbitrária de PPID. IDs monotônicos sem reutilização na execução. Reset começa nova execução explícita e reinicia identificadores, relógio e históricos.
-- Estado agregado considera threads próprias. Suspensão sobrepõe pronto/bloqueado; executando retoma pronto. Eventos durante suspensão liberam a espera sem retomar o processo. Término encerra todas as threads. Recursos do processo são compartilhados, sem inventar descritores ou alocações.
-- Zumbi é registro terminado não coletado, sem CPU. Órfão é filho vivo adotado pelo init após término do pai. Filhos já terminados também são reatribuídos para manter PPID válido, sem serem chamados de órfãos vivos. Espera pendente completa/coleta atomicamente com término; pai suspenso continua suspenso. Uma espera pendente por filho; chamadas concorrentes pelo mesmo status são rejeitadas. Init só coleta filhos já terminados explicitamente.
-- FIFO provisório não preemptivo por processo mantém a thread executando ou escolhe a primeira pronta. Prioridade é metadado; não há justiça garantida, bursts finitos, preempção ou scheduler completo. Memória é demanda declarada; etapa 08 deve compor alocação/release com criação/término atomicamente. Proprietário não implementa autorização.
-- Limites: 100 registros incluindo init/zumbis, 1000 nascimentos incluindo init, 8 threads/processo, 20.000 ações, até 10.000 ticks e eventos 1–1000 conforme config (UI: 200). Journal tem orçamento de export de 1 MiB UTF-8 verificado antes do commit; export aceito é reimportável. Eventos têm sequência/IDs determinísticos e retenção independente do journal.
-- Computador de processos fica em memória até recarregar, com export/import explícitos. Não alterada a persistência local v1 da fundação nem o progresso pessoal das aulas. Explorer continua trace educacional declarativo, sem integração fictícia a eventos do motor.
+- Uma CPU, tempos inteiros e custo de troca zero. Menor prioridade numérica (-20–19) é mais urgente. Desempate por chegada e ID ASCII textual; P10 precede P2. Filas FCFS/RR preservam quem já aguardava; chegadas simultâneas são ordenadas antes da admissão.
+- No limite: conclusão anterior, chegadas, reinserção após quantum se não concluiu, escolha/preempção e execução [t,t+1). Tarefa concluída não volta à fila. Fila do tick é após escolha, sem CPU. Fatias adjacentes iguais são agrupadas; trace mantém limites de quantum.
+- Motor puro valida 1–100 tarefas, chegada 0–9999, burst 1–10.000, quantum RR 1–10.000 e horizonte 1–10.000. Recusa extras, vazio, duplicações e inválidos antes de simular. Se o horizonte impede conclusão, status limited e métricas pendentes ausentes. MLQ/MLFQ não foram implementados nem disponibilizados como controles.
+- `simulate` calcula trace limitado antes da reprodução; `project` deriva o prefixo observado. SchedulingStore publica resultados profundamente congelados e cursor; UI não reimplementa escolha, filas ou métricas. Comparação aceita somente política/quantum e copia a mesma carga; falha não troca resultados válidos. Não há timer automático: controles percorrem o trace calculado.
+- Turnaround = conclusão−chegada; resposta = primeira execução−chegada; espera = turnaround−burst apenas sem I/O/custo extra. Utilização = ticks úteis / intervalo desde zero, incluindo idle inicial; throughput = concluídos / intervalo. Razão em zero ticks é indisponível. Médias rotuladas usam concluídos; resposta pode ser conhecida antes da conclusão, sem inventar espera/turnaround finais.
+- Integração opt-in com `scheduler.configure`: orçamentos adicionais padrão/por PID vivo. Aplicar inicia nova época sem modificar estados ou zerar CPU passada. Novos processos recebem padrão ao sincronizar tick, mas não são iniciados automaticamente. SJF integrado escolhe pelo restante declarado, sem estimar episódios futuros de I/O.
+- Bloqueio/suspensão conserva orçamento; fila remove inelegíveis a cada ação, inclusive suspensão/retomada sem tick entre elas. Reentrada segue quem já aguardava; perder CPU por bloqueio/suspensão reinicia rodada de quantum na próxima seleção. Uma thread elegível pode manter o processo elegível. Preempção devolve a thread anterior a pronto; somente uma recebe CPU por tick. Orçamento do processo inteiro esgotado termina suas threads e compõe adoção/wait/coleta com CPU/relógio.
+- Modo integrado não recebe as métricas finais sem I/O, pois tempo bloqueado não é espera pronta. Sua janela mostra até 200 intervalos reais da sessão. Playground e aula têm stores independentes; não copiam tarefas para a sessão integrada.
+- `kernellab.computer` v3 identifica ação de configuração, sem reinterpretar v2/FIFO provisório. v2 com ação nova e v3 sem configuração são rejeitados. Replay inclui ticks legados antes da primeira configuração. Reset completo remove configuração e recria execução v2; formatos v1 do relógio permanecem. Limites de journal/bytes herdados preservados.
+- UI limita DOM por painel a 200 fatias/100 ticks recentes; métricas usam o prefixo inteiro e retrocesso permite observar janelas anteriores. Gantt tem escala proporcional, labels, idle textual e alternativa tabular. Edição limpa trace e exige aplicar de novo. A configuração aplicada é retomada ao voltar à rota enquanto a aplicação continua aberta.
+- Leitor/galeria usam import dinâmico com fallback acessível, separando Markdown compartilhado. Build final ficou em aproximadamente 427 kB no chunk inicial, 132 kB gzip, além dos chunks de Markdown (~117 kB), aula e galeria; não houve aviso de chunk acima de 500 kB. Sem fontes/serviços externos ou novas dependências.
 
-## 4. Inspeção e testes executados
+## 4. Inspeção, testes e resultados
 
-Árvore inicial limpa; branch específica criada após ler regras, estado, roadmap, arquitetura/ADRs, código e testes. Reviews/comentários do PR #6 consultados via GitHub CLI, retornando listas vazias. Trabalho local pré-existente não foi sobrescrito.
+Estado inicial limpo; regras, README/ROADMAP/STATE, arquitetura/ADRs e implementação/testes da etapa 06 inspecionados antes de editar. Branch própria criada, sem sobrescrever trabalho existente. Revisões do PR anterior acessíveis e vazias.
 
-TDD: sete testes iniciais escritos antes dos módulos e execução vermelha pela ausência da implementação; depois aprovados. Testes de fronteira encontraram estado agregado inconsistente que o validador aceitava; invariantes reforçadas e teste passou. Acrescentados atomicidade, limites, imutabilidade, replay, espera suspensa e concorrência pelo mesmo status.
+TDD: testes do motor falharam inicialmente pela ausência de implementação; depois passaram. Testes de integração falharam antes da ação scheduler.configure existir. Um teste adicional revelou reentrada incorreta quando suspender/retomar ocorria entre ticks: sincronização de elegibilidade corrigida, teste passou. Falhas de seletores React/Playwright foram corrigidas sem alterar oráculos.
 
-- `npm run check` em frontend: **aprovado**, incluindo ESLint, Prettier, typecheck da aplicação e domínio/stores sem DOM, **51 testes em 11 arquivos**, content:check e build Vite.
-- `content:check`, executado também pelo build: **sete aulas / 13 módulos válidos**, links internos, referências estruturadas e pré-requisitos verificados. Schema/testes rejeitam modelo funcional desconhecido e rótulo simulator sem adaptador suportado. HTML inseguro continua coberto pelas regressões.
-- `npm run test:e2e`: **39 aprovados** em Chromium/Firefox/WebKit; regressões completas de relógio, identidade, Explorer e Learning mais os novos fluxos de processos.
-- Após ajustes finais de controles/propriedades e explicação introdutória de FIFO/preempção, `npm run test:e2e -- processes.spec.ts`: **12 aprovados** nos três navegadores. O build foi regenerado para esta execução.
-- Cobertura nova: PID/PPID, árvore acíclica, estados proibidos, threads compartilhadas com estados próprios, no máximo uma execução/tick, bloqueio/despertar correspondente, suspensão/retomada, espera/coleta, status único por filho, adoção viva/zumbi, eventos ordenados/retidos, reset, isolamento, snapshots imutáveis, notificações só no commit, replay idêntico, versão desconhecida, JSON inválido, falha tardia atômica, teto de registros/ticks e orçamento UTF-8 de export reimportável.
-- E2E: criação com duas threads, árvore por teclado, árvore/tabela/propriedades sincronizadas, eventos errados/corretos, quatro cenários, filtros sem alterar CPU, suspensão permitindo progresso, inspeção da mesma sessão em outra rota, modo livre preservado, erro de import mantendo estado e experimento real da aula.
-- Axe: **zero violações** nos estados cobertos; regressões verificam pares de contraste e foco dos temas. Telas 360/768/1440 px em claro/escuro e reduced motion, sem overflow horizontal geral. Tabelas e timeline têm scroll próprio. Capturas reais finais inspecionadas e comparadas à referência da marca; controles redundantes de terminados removidos, status de saída exposto e capturas feitas no topo para preservar a posição da sidebar.
-- Instalação limpa via `git archive` do commit `6bafc21` em `/tmp/kernellab-process-clean-3f6w_vvr`, seguida de `npm ci --prefer-offline --no-fund --no-audit` e `npm run check`: **aprovada**, incluindo os mesmos 51 testes, validação de conteúdo e build. Não reutilizou node_modules/dist do projeto. A instalação exibiu o aviso de depreciação da versão ESLint já fixada no lockfile; atualizar ferramentas deve ser uma mudança própria.
-- `git diff --check`: aprovado; links Markdown locais verificados no encerramento.
+Oráculos independentes para P1=(0,5,p3), P2=(1,3,p2), P3=(2,1,p1):
 
-Fontes reais consultadas/reaproveitadas das consultas desta data: wait(2), _exit(2), pthreads(7), getpid(2), proc_pid_stat(5), além das referências de fork/exec e namespaces já presentes na aula. Links/seções/datas aparecem nas aulas e guia. Texto e exemplos originais; regras simplificadas não são apresentadas como trace Linux real.
+| Política | Conclusão P1 / P2 / P3 |
+| --- | --- |
+| FCFS | 5 / 8 / 9 |
+| SJF não preemptivo | 5 / 9 / 6 |
+| SRTF | 9 / 5 / 3 |
+| RR quantum 2 | 9 / 8 / 5 |
+| Prioridade não preemptiva | 5 / 9 / 6 |
+| Prioridade preemptiva | 9 / 5 / 3 |
 
-Ambiente: Node 22 e bibliotecas dos browsers em diretórios temporários, sem instalar pacotes de sistema. Sandbox local falha antes dos comandos (`bwrap: Operation not permitted`), exigindo execução escalada autorizada para validar. CI existente executa os mesmos gates; execução remota não foi observada. Não houve push, PR, merge ou deploy nesta etapa.
+As coincidências de resultado em SJF/prioridade e SRTF/prioridade preemptiva são específicas dessa carga/prioridades, não equivalência geral.
+
+- `npm run check`: **aprovado**, com ESLint, Prettier, typecheck da aplicação e domínio/stores sem DOM, **75 testes em 14 arquivos**, validação de oito aulas/13 módulos e build. Catálogo tem 35 termos de glossário; links internos/pré-requisitos válidos.
+- `npm run test:e2e`: **51 aprovados** em Chromium/Firefox/WebKit, incluindo todas as regressões das etapas anteriores. Antes da suíte completa, os quatro casos novos também passaram isoladamente em Chromium.
+- Unitários: sequências completas dos seis algoritmos; idle, empates, preempção, quantum inválido, chegada/conclusão no limite de quantum, vazios/duplicados/extras, conservação de bursts, espera igual à fila observada, métricas e razões sem denominador, IDs/eventos determinísticos, replay, comparação imutável/falha atômica, cursor/reset/troca de cenário.
+- Carga extrema real de 100 tarefas com burst 10.000: trace limitado a 10.000 ticks, uma concluída/99 pendentes, CPU útil conservada e métricas incompletas ausentes. Não se afirma benchmark em aparelhos modestos.
+- Integração: Round Robin com preempção e uma thread/tick; blocked/suspended preservados; budget adicional após CPU legada; conclusão/wait/coleta; não admissão automática de novo; burst/PID inválido sem commit; fila após suspensão/retomada entre ticks; import/export/replay v2/v3 e reset; playground independente.
+- UI/navegador: tabela editável, seis oráculos nas métricas, quantum condicional, comparação sem alterar carga, passo/voltar/reset, cenários/idle/vazio/limite, experimento da aula, integração com espera e suspensão e retomada da rota. Regressões de foco de diálogo/retomada de aula continuam passando após divisão por rota.
+- Axe **zero violações nos estados cobertos**, teclado, pares semânticos de contraste dos temas, reduced motion e telas **360/768/1440 px**, sem overflow horizontal geral. Tabelas e Gantt têm scroll próprio; comparação empilha em telas menores. Capturas reais inspecionadas contra a referência de marca; escala ajustada para caber a carga inicial inteira em cada painel desktop, checkbox com primary da marca, sem redesenhar logo ou inventar fontes.
+- Instalação limpa via `git archive` de `8714e32` em `/tmp/kernellab-scheduling-clean-4tpngzgv`, `npm ci --prefer-offline --no-audit --no-fund` e `npm run check`: **aprovada**, incluindo os mesmos 75 testes, conteúdo e build, sem reutilizar node_modules/dist locais. A instalação exibiu aviso de depreciação da versão ESLint já existente no lockfile; atualização de ferramentas fica como manutenção separada.
+- `git diff --check` e alvos Markdown locais: aprovados no encerramento. Sem testes remotos presumidos.
+
+Fontes consultadas: OSTEP Scheduling: Introduction, man-pages sched(7) e documentação oficial do scheduler CFS, com URLs/seções/data na aula e guia. Textos, exemplos e convenções próprios. As fontes contextualizam diferenças; não há implementação de CFS/EEVDF/SCHED_RR real.
+
+Ambiente: Node 22 e bibliotecas Playwright em diretórios temporários; nenhum pacote de sistema novo. Execução escalada necessária devido à falha bwrap do sandbox. CI existente inclui os novos gates pelos mesmos scripts; CI remota não observada nesta entrega local. Sem publicação/merge/deploy desta etapa.
 
 ## 5. Critérios de aceite atendidos
 
-Ações produzem mudanças reais no motor; CPU, árvore, tabela, propriedades, filas e timeline concordam. Sessões livres isoladas e vistas integradas compartilham só o store explicitamente escolhido. Estados e transições são explícitos; pai/IDs/árvore e CPU única têm invariantes. Zumbi e órfão são explicados e demonstrados corretamente dentro das regras documentadas. Aulas associadas completas com experimento funcional, investigação aplicada e feedback causal. Código permanece estático, independente de backend/containers; ações simuladas não afetam o host. Gates locais executados, documentação de extensão/ADRs compatíveis e roadmap atualizado.
+Seis políticas determinísticas e validadas, Gantt/filas/métricas derivados do mesmo trace, convenções explícitas e verificadas, comparação da mesma carga sem mutação, cenários guiados/livre e troca sem resíduos. Integração preserva elegibilidade/threads/CPU única e usa ciclo de vida real do motor, isolada do playground. Aula associada completa e executável; rótulos distinguem modelo de Linux. Sem valores arbitrários de gráfico, controles inertes ou comandos no host. Gates locais executados e documentação/roadmap atualizados.
 
 ## 6. Limitações e pendências
 
-Scheduler justo/preemptivo, bursts finitos e métricas de escalonamento ficam para 07-S. Memory Manager e alocação/liberação atômicas ficam para 08-M. Não há exec, sinais completos, descritores, filesystem ou autorização por proprietário. Init virtual não representa um serviço real nem adota regras completas de subreaper/namespaces. Coleta ao completar wait é uma simplificação explícita do momento de retorno Linux.
+Custo de contexto permanece zero; I/O no playground, multicore, envelhecimento, MLQ/MLFQ e algoritmos Linux reais não implementados. SJF/SRTF conhecem demanda declarada. Não há garantia de justiça. Orçamento integrado é CPU adicional finita do processo inteiro, não quota real ou burst de thread; reconfigurar reinicia a observação/orçamentos explicitamente. Término/wait mantém as simplificações da etapa 06.
 
-Processos não persistem automaticamente ao recarregar; use export antes. Journal v2 assume a semântica FIFO atual: mudar política exige versão/migração explícita. Reset reinicia IDs em nova execução; IDs não são globais nem trilha forense. UI tem ticks manuais, sem prometer reprodução automática. Experimento da aula reinicia ao sair; anotações pessoais persistem separadamente e não são avaliação semântica.
+Workloads/sessões do scheduler ficam em memória até recarregar. Progresso da aula mantém respostas/anotações locais separadamente; não certifica compreensão. Não foi criado formato de export próprio para o playground; v3 trata o computador configurado. Trace completo do playground é limitado a 10.000 ticks; DOM tem janela para leitura. Não há reprodução temporizada, somente passos e conclusão direta do trace calculado.
 
-Build passa com aviso Vite de chunk JS acima de 500 kB (aproximadamente 512 kB minificado / 157 kB gzip); avaliar divisão por rotas antes de ampliar conteúdo. Replay é síncrono e limitado; considerar fatiamento/worker se limites crescerem. Sem alegação de medição de desempenho em aparelhos modestos.
-
-Permanecem pendentes revisão pedagógica com estudantes, auditoria completa com leitor de tela, assets finais/fontes da marca, licença escolhida pela autora e CI/deploy remotos. Nenhuma dependência nova foi adicionada; não se afirma novo audit remoto nesta etapa.
+Execução/projeção são síncronas; medir antes de ampliar limites ou oferecer reprodução contínua. Chunks adicionais exigem que todos os arquivos de dist sejam hospedados juntos; não há offline no primeiro acesso. Ativos finais/fontes da marca, licença da autora, revisão pedagógica com estudantes, auditoria manual completa de leitor de tela e CI/deploy remotos continuam pendentes. Nenhuma dependência adicionada, sem alegação de novo audit remoto.
 
 ## 7. Riscos identificados
 
-Confundir FIFO didático com Linux real ou demanda com RAM usada: mitigado por rótulos, aula e limites explícitos. Tratar visibilidade como isolamento/autorização: atividade demonstra que filtro não altera motor, proprietário é metadado. Bloqueio e suspensão combinados podem gerar explicações erradas: retomada preserva causas e testes cobrem evento/término durante suspensão. Mudança futura de semântica pode invalidar replay/progresso: versionar e testar antes de substituir política. Crescimento de bundle/replay exige medir antes de ampliar limites. Testes estruturais não garantem qualidade pedagógica ou conformidade WCAG completa.
+Confundir métricas finais/parciais ou aplicar espera sem I/O ao modo integrado: mitigado por —, status limited, intervalos/unidades e rótulos. Confundir orçamento com quota/isolamento ou Linux real: limites e semântica explícitos. Reentrada/quantum simultâneo pode divergir se novas ações ignorarem a sincronização: teste de regressão e journal versionado. Mudanças futuras de política/ordem exigem nova versão/migração. SJF/SRTF/prioridade podem favorecer certos trabalhos; comparar objetivo, não proclamar vencedor universal. Crescimento de trace/conteúdo requer medir desempenho e revisão pedagógica, além dos testes estruturais.
 
 ## 8. Commits realizados
 
-- `9a3b110` — feat: add deterministic virtual process manager and computer sessions.
-- `6bafc21` — feat: add process workspace and applied learning experiments.
-- Commit documental: `docs: document process semantics validation and visual evidence` (hash no git log e relatório final).
+- `c342092` — feat: add deterministic CPU scheduling engine and trace metrics.
+- `2a08d9c` — feat: integrate finite scheduling budgets with process lifecycle and v3 replay.
+- `8714e32` — feat: add CPU scheduling playground comparisons and complete lesson.
+- Commit documental: `docs: document scheduling conventions validation and visual evidence` (hash no git log e relatório final).
 
 ## 9. Próxima etapa recomendada
 
-07-S: especificar FCFS/Round Robin, preempção, escolha de threads, desempates, bursts e métricas com oráculos independentes; versionar replay e completar aulas de escalonamento antes de encerrar. Depois 08-M: alocação/liberação atômicas, distinguindo demanda de residência/uso. Validar as aulas e investigação com iniciantes antes de afirmar eficácia pedagógica.
+08-M: Memory Manager com demanda/alocação/residência distintas e alocação/liberação compostas atomicamente com criação/término; completar suas aulas com experimentos antes de encerrar. Antes de MLQ/MLFQ, definir filas, regras de movimento, envelhecimento e quantum em ADR e novos oráculos. Validar a investigação/explicações de métricas com iniciantes.

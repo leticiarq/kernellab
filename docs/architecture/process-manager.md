@@ -2,6 +2,8 @@
 
 Abra `/#/processes`. Modo livre usa uma instância independente; modo integrado compartilha a mesma instância com o inspetor e `/#/computer`. São sessões em memória da aplicação: trocar de rota preserva; recarregar perde; export/import permitem guardar uma cópia explícita. Nada observa ou altera processos do computador hospedeiro.
 
+Desde a etapa 07, a seção Política de CPU habilita seis políticas e orçamentos adicionais sem reiniciar estados. As regras abaixo descrevem o modo legado v2 quando não configurado. Veja [scheduler integrado, replay v3 e limites](cpu-scheduling.md).
+
 ## Estado e identidades
 
 PID 1/PPID 0 é init virtual, bloqueado/protegido, uma thread administrativa não escalonada. Demais PIDs e TIDs são monotônicos, sem reutilização durante a execução. Pai precisa existir e estar vivo; não há ação para alterar PPID arbitrariamente. Criação e adoção preservam árvore acíclica. Nome/proprietário são metadados, não comandos ou credenciais verificadas. CPU é número de ticks lógicos, não porcentagem ou tempo de parede; prioridade ainda não influencia a política. Demanda de memória em KiB é parâmetro; descritores ficam `null` até File Manager.
