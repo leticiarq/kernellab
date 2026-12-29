@@ -38,3 +38,11 @@ Nesta fase apenas planejar exemplos C originais; não compilar/executar no naveg
 Usar logs sintéticos e cenários de auditoria de permissões, correlação de eventos e mitigação. ATT&CK contextualiza técnicas em termos defensivos, sem fornecer exploração de terceiros. NIST orienta ciclo de prevenção, detecção e resposta; selecionar publicação/seção específica ao criar unidade. Não incluir credenciais ou incidentes reais identificáveis.
 
 Pendências: verificar canal privado de relatos, escolher hospedagem e validar cabeçalhos, revisar importação antes de RF07, reavaliar toda execução real. Referências de apoio: [NIST CSF](https://www.nist.gov/cyberframework), [MITRE ATT&CK](https://attack.mitre.org/) e [SECURITY.md](../../SECURITY.md).
+
+## Superfície da etapa 06 — processos virtuais
+
+Process Manager e computador integrado não importam APIs do host, não executam programas e não observam `/proc`. Proprietário e demanda de memória são metadados; não representam autenticação, autorização ou isolamento de execução. Filtro é visibilidade, sem alterar consumo/estado do motor. Threads compartilham o mesmo registro de recursos, sem alocação física.
+
+JSON `kernellab.computer` v2 contém configuração + journal de ações conhecidas, nunca código, políticas executáveis ou snapshots confiados. Validam-se campos, tipos, versão e limites antes do commit. Replay começa do init e falha atomicamente; não aceita pai inválido, árvore cíclica, ação desconhecida nem retorno de processo terminado. Exports e imports têm orçamento de 1 MiB UTF-8, 20.000 ações, 100 registros/1000 nascimentos e 8 threads/processo. Eventos recentes são limitados a 1000 (UI: 200). Estes limites reduzem trabalho e retenção no navegador; não são quotas do SO.
+
+Snapshots são profundamente congelados e sessões independentes não compartilham estado; isso evita alterações acidentais entre exercícios, sem alegar uma barreira contra a própria pessoa que controla seu navegador. Replay é síncrono e limitado; medir duração antes de ampliar limites e considerar fatiamento/worker para cenários maiores. Sem autosave/upload ou novos endpoints. Ao adicionar Memory Manager, falhas de alocação/liberação precisam participar da mesma transação de criação/término. Ver [contrato e limitações](../architecture/process-manager.md).

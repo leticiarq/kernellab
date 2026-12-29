@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Experiment } from '../../domain/learning/types';
 import { Button, Alert } from '../../components/ui';
+import { ProcessLearningLab } from '../processes/ProcessLearningLab';
 import { LessonDiagram } from './LessonDiagram';
 export function ConceptExperiment({
   experiment,
@@ -28,6 +29,13 @@ export function ConceptExperiment({
         — não executa o Linux real.
       </Alert>
       <p>{experiment.instructions}</p>
+      {experiment.model === 'processes' && <ProcessLearningLab />}
+      {experiment.model && (
+        <p>
+          Os desenhos a seguir são comparações conceituais; os controles acima
+          executam o motor.
+        </p>
+      )}
       <label>
         Condição da atividade
         <select

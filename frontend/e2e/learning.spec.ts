@@ -111,7 +111,7 @@ test('right/wrong feedback, conceptual comparison and local resume', async ({
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('six complete lessons, planned modules and accessible responsive reading', async ({
+test('published complete lessons, planned modules and accessible responsive reading', async ({
   page,
 }, testInfo) => {
   test.setTimeout(90000);

@@ -4,11 +4,11 @@
 
 `/#/learning` é a trilha; `/#/learning/<slug>` abre uma aula; `/#/glossary` oferece vocabulário PT-BR/inglês. A rota antiga `/#/learning/clock` mantém compatibilidade e mostra a primeira aula canônica. Fichas de `/#/learning/architecture/<node>` continuam acessíveis como referências contextuais, com link à aula estruturada associada; não são publicadas como módulos completos na trilha.
 
-O currículo contém 13 módulos: fundamentos, arquitetura, processos, escalonamento, memória, concorrência, arquivos, E/S, acesso, virtualização, programação de sistemas, administração e segurança. Apenas os quatro módulos com conteúdo real aparecem como disponíveis; os nove demais são listados como planejados, sem links ou páginas vazias. Sequência inicial: fundamentos → arquitetura → kernel/syscalls → boot → processos → memória. Anterior/próxima segue somente as seis aulas publicadas e não impede exploração livre de pré-requisitos.
+O currículo contém 13 módulos: fundamentos, arquitetura, processos, escalonamento, memória, concorrência, arquivos, E/S, acesso, virtualização, programação de sistemas, administração e segurança. Apenas os quatro módulos com conteúdo real aparecem como disponíveis; os nove demais são listados como planejados, sem links ou páginas vazias. Sequência inicial: fundamentos → arquitetura → kernel/syscalls → boot → processos → memória → investigação de lentidão. Anterior/próxima segue somente as aulas publicadas e não impede exploração livre de pré-requisitos.
 
 ## Conteúdo independente da UI
 
-As seis aulas estão em `frontend/src/content/learning/lessons/*.json`; metadados de módulos e 25 termos de glossário em `catalog.json`. `catalog.ts` só agrega JSONs tipados, sem React, DOM, requests ou JSX. Pode ser lido pelo Node para validação e pelo Vite para a aplicação.
+As sete aulas estão em `frontend/src/content/learning/lessons/*.json`; metadados de módulos e 25 termos de glossário em `catalog.json`. `catalog.ts` só agrega JSONs tipados, sem React, DOM, requests ou JSX. Pode ser lido pelo Node para validação e pelo Vite para a aplicação.
 
 Contrato em `domain/learning/types.ts`: id e slug estáveis, módulo, nível, duração aproximada opcional (não preenchida nesta entrega para não inventar estimativas), objetivos observáveis, pré-requisitos por ID, termos de busca, seções Markdown, diagramas estruturados, experimentos e avaliações. Referências registram título, autor, URL, seção e consulta. IDs sobrevivem a alterações de título; não renomeá-los sem planejar migração de progresso/rotas.
 
@@ -30,7 +30,7 @@ Dependências adicionadas e justificadas: `react-markdown` para renderização p
 
 ## Atividades e integração futura
 
-As seis atividades embutidas são **conceituais**, com condições escolhidas e desenhos/causas declarados. Não executam alocação, processo, boot ou filesystem real e não se apresentam como simuladores desses mecanismos. A experiência complementar abre o relógio/Explorer existente; não conta automaticamente como evidência de compreensão. `futureIntegration` é obrigatório e documenta o que falta para ligar um subsistema funcional.
+Comparações embutidas são **conceituais**, com condições escolhidas e desenhos/causas declarados. Desde a etapa 06, processos e investigação de lentidão também incluem `model: processes`, `kind: simulator`, com instância isolada do mesmo Process Manager e resultados calculados. O schema rejeita modelos desconhecidos e rótulo simulator sem modelo suportado. Os desenhos comparativos continuam rotulados como conceituais. Os desenhos não executam alocação, boot ou filesystem real e não se apresentam como simuladores desses mecanismos. A experiência complementar abre o relógio, Explorer ou Process Manager conforme o tema; não conta automaticamente como evidência de compreensão. `futureIntegration` é obrigatório e documenta o que falta para ligar um subsistema funcional.
 
 A comparação exige observar ao menos duas condições e escrever uma justificativa antes do registro pessoal. Os casos de PID e endereços usam dados fictícios identificados; não são inspeção do host. Um novo simulador deve completar e testar suas aulas associadas antes de fechar sua etapa, como registrado em AGENTS.md.
 
@@ -58,3 +58,5 @@ Dados corrompidos/versão desconhecida são rejeitados com aviso; leitura/escrit
 Fontes consultadas: OSTEP capítulo 2; documentação do kernel sobre conceitos de memória, EFI stub e init; man-pages syscalls/open/fork/execve/mmap, PID namespaces e proc_pid_stat. URLs/seções/datas estão nos JSONs e aparecem nas aulas. Fontes usadas no Explorer da etapa anterior também foram reaproveitadas quando pertinentes; não foram inventadas citações a edições/capítulos não consultados.
 
 A revisão técnica inicial foi feita durante a implementação, com exemplos originais. Ainda não há validação de usabilidade/compreensão com estudantes ou revisão humana independente. Exemplos e diagramas são conceituais, não uma reprodução exata de um Linux/ABI específico. Acessibilidade automática e testes de teclado não equivalem a auditoria WCAG completa.
+
+A atividade funcional de processos nasce no cenário CPU-bound, avança ticks, suspende/retoma PID 2 e reinicia por replay. Não usa a sessão integrada nem persiste a tentativa ao sair da aula. Progresso de aprendizagem mantém respostas/anotação separadamente; não certifica semanticamente a investigação. Aulas foram completadas junto ao motor conforme AGENTS.md. [Regras e fontes](process-manager.md).

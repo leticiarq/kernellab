@@ -4,11 +4,14 @@
   "module": "processos",
   "level": "iniciante",
   "title": "Programas, processos e seus estados",
-  "summary": "Leia PID/PPID e diferencie arquivo executável, execução e espera.",
+  "summary": "Diferencie programa, processo e thread; experimente estados, espera, zumbi e orfandade no motor virtual.",
   "objectives": [
     "Distinguir programa e processo em duas execuções do mesmo arquivo.",
     "Interpretar PID/PPID em uma árvore fictícia.",
-    "Separar pronto, executando e bloqueado sem confundir o modelo com todos os estados Linux."
+    "Separar pronto, executando e bloqueado sem confundir o modelo com todos os estados Linux.",
+    "Prever quando um filho terminado vira zumbi e como o pai coleta seu status.",
+    "Explicar adoção pelo init virtual sem confundir órfão vivo com zumbi.",
+    "Demonstrar que somente uma thread recebe CPU por tick no modelo."
   ],
   "prerequisites": ["os.boot"],
   "terms": [
@@ -23,7 +26,15 @@
     "estado",
     "blocked",
     "running",
-    "ready"
+    "ready",
+    "thread",
+    "zombie",
+    "zumbi",
+    "orphan",
+    "órfão",
+    "wait",
+    "suspended",
+    "suspenso"
   ],
   "sections": [
     {
@@ -42,28 +53,28 @@
       "id": "analogy",
       "kind": "analogy",
       "title": "Analogia e seus limites",
-      "markdown": "Uma receita lembra o programa; duas pessoas preparando pratos lembram duas execuções com ingredientes próprios. O limite: processos podem compartilhar recursos e ter múltiplas threads, fluxos de execução que esta aula não simula."
+      "markdown": "Uma receita lembra o programa; duas cozinhas preparando pratos lembram processos com contextos próprios. Duas pessoas na mesma cozinha lembram threads: fluxos diferentes compartilhando ingredientes e utensílios. O limite: memória e descritores são recursos com regras técnicas; cozinhas não explicam escalonamento, credenciais nem sincronização."
     },
     {
       "id": "technical",
       "kind": "technical",
       "title": "Como funciona",
-      "markdown": "Modelo de estados: **pronto** pode executar quando houver CPU; **executando** usa CPU; **bloqueado** aguarda uma condição, como I/O. No Linux, representações como R em /proc podem reunir executando e executável; há estados adicionais. fork cria um filho; exec substitui a imagem no mesmo processo. Não são sinônimos. /proc é uma interface de informações do Linux apresentada como arquivos; não usamos essa interface para observar o seu computador.",
+      "markdown": "O motor usa seis estados: **novo** foi criado; **pronto** pode receber CPU; **executando** recebeu CPU; **bloqueado** aguarda evento ou filho; **suspenso** não disputa CPU por decisão externa; **terminado** não executa. Cada thread tem estado e contador próprios; nome, proprietário e demanda de memória pertencem ao processo. Com duas threads, uma pode bloquear enquanto a outra continua elegível.\n\nA CPU única usa uma política provisória **FIFO (ordem de entrada na fila) não preemptiva por processo**: não há interrupção para ceder CPU enquanto elegível; quem executa continua até bloquear, suspender ou terminar. Entre suas threads, mantém a executando ou escolhe a primeira pronta. Prioridade ainda é metadado. Demanda em KiB não mede RAM usada; descritores não estão implementados.\n\nSuspensão guarda pronto/bloqueado por thread; executando retorna como pronto. Um evento durante suspensão remove sua causa de bloqueio, mas não retoma o processo automaticamente. **Zumbi** é um filho terminado com status ainda não coletado; consome registro, não CPU. **Órfão** aqui é um processo vivo cujo pai terminou; PPID passa para init virtual (PID 1). O histórico de adoção continua visível.\n\nO pai pode esperar um filho vivo: a thread chamadora bloqueia. Quando o filho termina, este modelo completa a espera, registra status e libera a thread numa única transação, mesmo se suspensa (continua suspensa até retomar). Sem espera pendente, o filho fica zumbi até coleta explícita. Init só coleta filhos já terminados. Linux tem detalhes adicionais: wait retorna quando a thread volta a executar; adoção pode envolver subreapers/namespaces. Seus estados /proc não correspondem um a um aos seis rótulos didáticos. fork cria filho; exec substitui imagem, operação apenas conceitual nesta etapa.",
       "diagram": {
         "labels": [
-          "Programa no armazenamento",
-          "Processo: contexto e recursos",
-          "Pronto ↔ executando → bloqueado",
-          "Condição atendida → pronto"
+          "Novo → pronto → executando",
+          "Evento pendente → bloqueado → pronto",
+          "Suspenso preserva motivo por thread",
+          "Terminado → status pendente → coleta pelo pai"
         ],
-        "caption": "Fluxo de responsabilidades simplificado, não um trace de Linux real."
+        "caption": "Relações possíveis no motor; suspensão não é swap e zumbi é um status de término não coletado."
       }
     },
     {
       "id": "worked",
       "kind": "worked",
       "title": "Exemplo resolvido",
-      "markdown": "Tabela fictícia: shell PID 40, PPID 1. Após criar filho, PID 41 tem PPID 40. Se esse filho executa uma nova imagem, seu PID continua 41 no exemplo. Dois PIDs diferentes podem executar o mesmo programa. PID 1 e relações dependem do namespace, um contexto de identificadores; o exemplo usa um único namespace. Shell é um programa que interpreta comandos e pode iniciar outros programas; não é o kernel."
+      "markdown": "No modelo, init é PID 1 / PPID 0. Crie pai PID 2 e filho PID 3 / PPID 2. Se 3 termina com status 7 sem espera pendente, fica terminado e zumbi; não recebe ticks. Com pai 2 pronto, esperar/coletar 3 remove seu registro ativo e guarda status 7. Novo processo será PID 4, sem reutilizar 3 nessa sessão. Se 2 termina enquanto 3 está vivo, 3 passa a PPID 1 e segue seu ciclo de vida.\n\nNo Linux, PID depende de namespace e pode ser reutilizado depois; não trate esse limite do modelo como garantia do sistema real. Exec bem-sucedido preserva PID; nosso botão criar não é uma implementação de fork com cópia de memória."
     },
     {
       "id": "prediction",
@@ -75,47 +86,47 @@
       "id": "experiment",
       "kind": "experiment",
       "title": "Experimente uma hipótese",
-      "markdown": "Compare criação de filho, troca de imagem e espera na atividade conceitual. Depois consulte o cenário criar processo do Explorer. A tabela é um exemplo didático fixo, não uma lista de processos do computador."
+      "markdown": "Use os controles abaixo para testar a disputa por CPU. Avance dois ticks, suspenda PID 2 e avance outro tick. Compare a CPU acumulada do PID 3. Depois abra o [Process Manager](#/processes): carregue pai aguarda filho, selecione o filho 3 e encerre; confira o pai pronto e status coletado. Em zumbi, selecione o pai 2 e colete; em órfão, confira PPID 1 do filho vivo. Toda alteração vem do motor, sem acessar processos do computador."
     },
     {
       "id": "cause",
       "kind": "cause",
       "title": "Resultado e causa",
-      "markdown": "Criar filho aumenta o conjunto de contextos no exemplo. Trocar a imagem preserva a identidade do processo. Bloquear por I/O retira a possibilidade de continuar aquele trabalho até a condição ocorrer; outro processo pode aproveitar a CPU."
+      "markdown": "No experimento FIFO, o primeiro processo pronto recebe CPU repetidamente. Ao suspendê-lo, o segundo pode executar. Na espera por filho, bloquear o pai permite progresso de outra entidade; término do filho libera a espera e coleta status conforme a simplificação descrita. Sem wait, terminar não equivale a coletar. Ao terminar o pai, a adoção mantém a árvore válida; não mata automaticamente filhos."
     },
     {
       "id": "security",
       "kind": "security",
       "title": "Segurança e uso real",
-      "markdown": "Identificadores ajudam a relacionar eventos, mas não são autorização. Credenciais e permissões têm outro papel. Limites de processos protegem disponibilidade; confiar apenas em um PID como identidade permanente também ignora reutilização e namespaces."
+      "markdown": "PID e proprietário visíveis ajudam a relacionar eventos, mas não são autorização. Filtrar ou ocultar uma linha não isola nem encerra o processo. Um trabalho que mantém CPU pode atrasar outro nesta política: disponibilidade depende de políticas e limites, não apenas de visibilidade. No Linux, threads compartilham recursos do processo; isso exige cuidado com sincronização e não prova isolamento de memória entre elas. O motor não implementa permissões de usuários, alocação RAM, host ou execução de comandos."
     },
     {
       "id": "activity",
       "kind": "activity",
       "title": "Aplique o que aprendeu",
-      "markdown": "Um registro mostra PID 41 e PPID 40. Identifique a relação e explique por que saber só o nome do programa não distingue todas as execuções."
+      "markdown": "Investigue três situações no [Process Manager](#/processes): filho terminado sem coleta; filho vivo após término do pai; pai esperando filho vivo. Para cada uma, anote PID/PPID, estado e se pode consumir CPU. Depois faça a [investigação de lentidão](#/learning/investigar-lentidao) e compare estado antes/depois de suspender um trabalho CPU-bound (que tende a continuar solicitando CPU)."
     },
     {
       "id": "feedback",
       "kind": "feedback",
       "title": "O que conferir na explicação",
-      "markdown": "A explicação correta separa arquivo, instância e parentesco. Não trate bloqueado como encerrado. Não conclua que R em uma ferramenta Linux significa exclusivamente estar usando CPU naquele instante."
+      "markdown": "Não confunda bloqueado com terminado, nem suspenso com swap. Zumbi não é processo travado executando: é registro de status pendente. Órfão é vivo, pode continuar elegível e já tem novo pai neste modelo. A thread bloqueada não recebe CPU; outra do mesmo processo pode receber. R de /proc pode significar executando ou executável; nenhum rótulo do modelo substitui a inspeção real do Linux."
     },
     {
       "id": "references",
       "kind": "references",
       "title": "Fontes e próximos passos",
-      "markdown": "Fontes consultadas definem identificadores e estados observáveis. Próximo tema disponível: [memória virtual](#/learning/memoria-virtual)."
+      "markdown": "As referências descrevem identificadores, compartilhamento entre threads, término e espera no Linux. As regras do modelo estão explicitadas acima. Próximos passos: [memória virtual](#/learning/memoria-virtual), [investigar lentidão](#/learning/investigar-lentidao) e [Process Manager](#/processes)."
     }
   ],
   "experiments": [
     {
       "id": "programas-e-processos-activity",
-      "kind": "conceptual",
-      "title": "Compare condições e explique a diferença",
-      "instructions": "Escolha uma condição, observe o desenho e escreva sua explicação antes de abrir o resultado. Troque a condição e compare. O botão de referência abre uma experiência complementar, não valida sua resposta.",
-      "href": "#/explorer?node=processes",
-      "futureIntegration": "Completar integração com o futuro simulador de processos/escalonamento; tabela atual é atividade conceitual, sem scheduler.",
+      "kind": "simulator",
+      "title": "Execute e compare ciclos de vida",
+      "instructions": "Primeiro use o motor abaixo. Depois compare os exemplos conceituais de fork/exec/I/O; esses desenhos não implementam exec. Registre a diferença entre execução, espera e status pendente.",
+      "href": "#/processes",
+      "futureIntegration": "Etapa 07 substituirá a política FIFO; etapa 08 integrará alocação e liberação de memória atomicamente. Exec, descritores, sinais e permissões completas permanecem ausentes.",
       "variants": [
         {
           "id": "fork",
@@ -155,7 +166,8 @@
           },
           "explanation": "Bloqueado aguarda uma condição; não é encerrado nem precisa executar continuamente para esperar."
         }
-      ]
+      ],
+      "model": "processes"
     }
   ],
   "assessments": [
@@ -227,6 +239,30 @@
       "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
       "author": "Linux man-pages project",
       "section": "DESCRIPTION: substituição da imagem",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "wait",
+      "title": "wait(2)",
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION e NOTES: espera e zumbis",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "exit",
+      "title": "_exit(2)",
+      "url": "https://man7.org/linux/man-pages/man2/_exit.2.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: término e reatribuição de filhos",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "threads",
+      "title": "pthreads(7)",
+      "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+      "author": "Linux man-pages project",
+      "section": "DESCRIPTION: recursos compartilhados e atributos por thread",
       "consulted": "2026-12-28"
     }
   ]

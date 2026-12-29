@@ -32,3 +32,12 @@ Capturas reais da etapa 05-L, em 2026-12-28, sem edição:
 - [Aula escura em 1440 px](learning-dark-1440.png).
 
 Inspecionados índice, objetivos, leitura, diagramas, exercícios, comparação conceitual, referências e navegação. Preservados serifada editorial, blush/ameixa e acentos da marca. Placeholders receberam token de contraste e a navegação Learning fica indicada durante aulas/glossário. A matriz também cobre 768 px e ambos os temas; sem overflow horizontal da página nas telas testadas. Fontes e wordmark seguem os fallbacks documentados, sem alegação de assets finais.
+
+## Process Manager
+
+Capturas reais da etapa 06-P em 2026-12-28, sem edição:
+
+- [Processos claros, 1440 px](processes-light-1440.png).
+- [Processos escuros, 360 px](processes-dark-360.png).
+
+Inspecionados cenário zumbi, árvore, propriedades, status de saída, tabela, regras de transição e eventos. Comparação com a referência preserva blush/ameixa, rosé/sálvia, serifada editorial e molduras suaves. Removidos controles repetidos para registros terminados; o painel explica coleta pelo pai. Init oferece somente a ação permitida de espera/coleta. Tabelas têm scroll próprio em telas estreitas; estados são identificados por texto, sem depender de cor. A matriz também cobre 768 px, ambos os temas e reduced motion. Capturas feitas após retornar ao topo evitam deslocamento artificial da sidebar fixa no full-page screenshot. Wordmark e fontes continuam nos fallbacks documentados.

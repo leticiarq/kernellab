@@ -1,3 +1,6 @@
+import { ComputerScope } from '../simulators/ComputerStore';
+import { ProcessManager } from '../features/processes/ProcessManager';
+import { ComputerInspector } from '../features/processes/ComputerInspector';
 import catalog from '../content/learning/catalog';
 import { LearningStore } from '../services/LearningStore';
 import { LearningIndex } from '../features/learning/LearningIndex';
@@ -17,6 +20,7 @@ import { Button } from '../components/ui';
 const links: { route: string; label: string; icon: IconName }[] = [
   { route: '/', label: 'Início', icon: 'home' },
   { route: '/learning', label: 'Aprender', icon: 'book' },
+  { route: '/processes', label: 'Process Manager', icon: 'layers' },
   { route: '/explorer', label: 'OS Explorer', icon: 'layers' },
   { route: '/foundation', label: 'Experimentar', icon: 'play' },
   { route: '/design-system', label: 'Galeria de componentes', icon: 'palette' },
@@ -28,6 +32,21 @@ export function App() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const [sessions] = useState(createDemoSessions);
+  const [computers] = useState(() => {
+    const scope = new ComputerScope();
+    return {
+      free: scope.independent({
+        id: 'process-free',
+        maxTicks: 10000,
+        eventLimit: 200,
+      }),
+      integrated: scope.integrated({
+        id: 'process-integrated',
+        maxTicks: 10000,
+        eventLimit: 200,
+      }),
+    };
+  });
   const [learning] = useState(
     () => new LearningStore(catalog, () => window.localStorage),
   );
@@ -43,6 +62,7 @@ export function App() {
     catalog.lessons.find((l) => path === `/learning/${l.slug}`) ||
     (path === '/learning/clock' ? catalog.lessons[0] : undefined);
   const title =
+    (path === '/computer' ? 'Computador virtual' : undefined) ??
     lesson?.title ??
     (path === '/glossary' ? 'Glossário' : undefined) ??
     concept?.label ??
@@ -147,6 +167,13 @@ export function App() {
             <Home sessions={sessions} learning={learning} />
           ) : path === '/foundation' ? (
             <Foundation sessions={sessions} />
+          ) : path === '/processes' ? (
+            <ProcessManager
+              free={computers.free}
+              integrated={computers.integrated}
+            />
+          ) : path === '/computer' ? (
+            <ComputerInspector store={computers.integrated} full />
           ) : path === '/explorer' ? (
             <OSExplorer key={route} initialNode={initialNode} />
           ) : path === '/learning' ? (

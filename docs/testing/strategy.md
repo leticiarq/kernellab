@@ -36,3 +36,13 @@ Medir RNF06 em bancada declarada (hardware, SO, browser, build e cenário); ajus
 ## CI e política de conclusão
 
 Na etapa de scaffold criar GitHub Actions com permissões mínimas, instalação reproduzível por lockfile e gates de lint/typecheck/unitários/build; ampliar integração e E2E junto às funcionalidades. PRs de documentação não devem instalar toda a aplicação sem necessidade. Falhas bloqueiam conclusão da etapa correspondente; verificações indisponíveis devem ser registradas como não executadas, com impacto, nunca como aprovadas. Revisão manual de conteúdo e acessibilidade acompanha as automáticas.
+
+## Matriz adicionada na etapa 06 — Process Manager
+
+- Domínio/composição: PID/TID únicos, PPID/árvore, estados e agregação de threads, uma entidade por tick, CPU acumulada, política FIFO determinística, bloqueio/evento correto, suspensão/retomada, wait/coleta, zumbi/adoção, init protegido e status único por filho.
+- Fronteiras: ações desconhecidas/parâmetros inválidos, estado agregado inconsistente/cíclico, IDs ativos/status coletados sem reutilização, registros máximos, ticks máximos, orçamento UTF-8 do journal/export, janela de eventos/IDs sequenciais, replay idêntico, versões/JSON malformado e falha tardia atômica. Imutabilidade e notificação só no commit; isolamento livre/integrado.
+- Testing Library: árvore/tabela/propriedades derivadas do mesmo store; término libera wait e coleta; exercício de lentidão usa o motor e reinicia contadores. Schema recusa rótulo de simulador sem adaptador funcional conhecido.
+- Playwright em Chromium/Firefox/WebKit: criação com threads, seleção por teclado, ações conforme estado, evento incorreto/correto, espera/zumbi/órfão, filtros sem mudança de CPU, suspensão e progresso, duas vistas da sessão integrada e modo livre preservado, erro de import sem perda, aula funcional. Regressões completas das etapas anteriores continuam no mesmo comando.
+- Axe e layout em claro/escuro, reduced motion e 360/768/1440 px; tabelas e timeline têm scroll próprio. Inspeção das capturas reais complementa a automação. Não equivale a auditoria completa com leitor de tela ou validação pedagógica com estudantes.
+
+Os comandos existentes `npm run check` e `npm run test:e2e` incluem esses casos sem dependências novas. O domínio/stores continuam compilados sem DOM e sem imports React; CI permanece somente leitura e executa os mesmos gates. Evidências/resultados observados são registrados em STATE.md, sem presumir CI remota.

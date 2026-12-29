@@ -1,0 +1,204 @@
+{
+  "id": "os.lentidao",
+  "slug": "investigar-lentidao",
+  "module": "processos",
+  "level": "iniciante",
+  "title": "Investigar lentidão com evidências",
+  "summary": "Compare hipóteses de CPU, espera e visibilidade em uma sessão simulada, alterando uma condição por vez.",
+  "objectives": [
+    "Relacionar filas e contadores de CPU com a política que os produziu.",
+    "Refutar a hipótese de que ocultar um processo libera CPU.",
+    "Distinguir espera, zumbi e competição por CPU antes de escolher uma ação."
+  ],
+  "prerequisites": ["os.processos"],
+  "terms": [
+    "lentidão",
+    "slowdown",
+    "CPU-bound",
+    "availability",
+    "disponibilidade",
+    "visibility",
+    "visibilidade",
+    "isolamento",
+    "diagnóstico",
+    "diagnosis"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Uma tarefa interativa parece parada enquanto outra continua trabalhando. O nome de um processo, sozinho, não explica a demora. Você precisa de evidências: estados, CPU acumulada, ordem da fila e eventos antes/depois de uma alteração."
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "Investigar é comparar hipóteses verificáveis. **CPU-bound** descreve trabalho cuja demanda principal é computação. **I/O-bound** tende a depender mais de entrada/saída. Um contador de ticks informa trabalho recebido no modelo; não é porcentagem de utilização nem medição do hospedeiro."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Uma fila com um único atendente lembra a CPU. Se uma pessoa é atendida sem intervalo, outras esperam. Apagar seu nome do quadro não desocupa o atendente. O limite: uma CPU executa instruções; sistemas reais possuem núcleos, interrupções e políticas preemptivas que esta fila não representa."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "O cenário CPU-bound cria PID 2 e PID 3 prontos nessa ordem. FIFO segue a ordem de entrada na fila; sem preempção, não interrompe um trabalho ainda elegível para ceder a CPU. Escolhe 2 e o mantém enquanto elegível. Após dois ticks, 2 tem CPU 2 e 3 tem CPU 0, ainda pronto. Isso sustenta a hipótese de atraso por disputa sob esta política.\n\nUma tabela filtrada pode esconder PID 2, mas não muda o estado do motor. Suspender 2 é uma intervenção diferente: retira sua elegibilidade, permitindo que 3 receba o próximo tick. Retomar 2 não preempta quem já está executando. Bloqueio por evento indica outra hipótese; zumbi retém status, não ocupa CPU.",
+      "diagram": {
+        "labels": [
+          "Hipótese: disputa por CPU",
+          "Ticks 1 e 2: PID 2 executa; PID 3 pronto",
+          "Suspender PID 2",
+          "Tick 3: PID 3 executa"
+        ],
+        "caption": "Intervenção calculada pelo motor FIFO; não descreve o scheduler real do Linux."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Evidências: antes da intervenção, CPU de PID 2 = 2 e PID 3 = 0; prontos contém 3. Após suspender 2 e avançar um tick, CPU de PID 3 = 1, enquanto 2 continua com 2. Conclusão limitada: sob esta política, retirar 2 da disputa permitiu progresso de 3. Não concluímos que 2 era malicioso, nem que terminar processos é a solução geral para lentidão."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "Se você filtrar a tabela para mostrar somente PID 3, sem alterar estados, qual processo receberá o próximo tick? Faça uma previsão antes de testar no Process Manager."
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Use o motor abaixo: avance dois ticks, registre estado e CPU, suspenda PID 2, avance outro tick e compare. Retome PID 2 e verifique a ausência de preempção. Reinicie para repetir. Os desenhos complementares contrastam hipóteses; não são medições."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "Avançar tempo não torna a política automaticamente justa: FIFO continua com o processo elegível atual. Suspensão modifica elegibilidade; filtro modifica apenas apresentação. Um processo bloqueado necessita do evento correto, não de mais ticks por si só. Essas causas exigem intervenções diferentes."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "**Visibilidade** permite observar registros. **Isolamento** limita interferência entre contextos; esconder uma linha não cria esse limite. **Disponibilidade** é poder obter serviço quando necessário: trabalho sem alternância pode atrasar outros. O modelo impõe limites de registros para não aceitar criação ilimitada, mas não implementa quotas de CPU ou autorização por proprietário. Nenhum teste exige comandos ou alterações no host."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "No [Process Manager](#/processes), carregue CPU-bound e avance dois ticks. Filtre pelo nome do PID 3 e avance mais um: confira que o PID 2 ainda recebe CPU. Limpe o filtro, selecione 2, suspenda e avance: confira o progresso de 3. Registre evidência, hipótese, intervenção e limite da conclusão. Depois carregue pai aguarda filho e explique por que CPU ociosa/espera não é o mesmo problema."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "A justificativa deve citar números antes/depois e uma causa. “Sumiu da tabela” não prova término nem isolamento. “Tem CPU zero” não prova falha: pode ter acabado de nascer, estar bloqueado ou ainda não ter sido escolhido. “Zumbi usa toda CPU” contradiz seu estado terminado. Diagnóstico exige estado e histórico, além do contador."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "Use a referência de estados observáveis do Linux para entender seus limites e a aula [programas e processos](#/learning/programas-e-processos) para revisar espera. O scheduler justo/preemptivo da etapa 07 permitirá repetir a investigação com outra política; memória da etapa 08 permitirá investigar pressão de RAM, ainda ausente aqui."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "slowdown-model",
+      "kind": "simulator",
+      "model": "processes",
+      "title": "Altere uma condição e observe a CPU",
+      "instructions": "Execute o experimento e compare suas evidências com as hipóteses abaixo. A anotação registra sua explicação, sem avaliação semântica automática.",
+      "href": "#/processes",
+      "futureIntegration": "Repetir com as políticas da etapa 07; investigar RAM/swap somente após Memory Manager. Filtros não implementam isolamento nem permissões.",
+      "variants": [
+        {
+          "id": "visibility",
+          "label": "Só filtrar a vista",
+          "diagram": {
+            "labels": [
+              "PID 2 continua elegível",
+              "Tabela oculta PID 2",
+              "Próximo tick continua com PID 2"
+            ],
+            "caption": "Hipótese conceitual da apresentação; teste os filtros no Process Manager."
+          },
+          "explanation": "O filtro não dispara ação no motor; não libera CPU e não isola recursos."
+        },
+        {
+          "id": "suspend",
+          "label": "Suspender trabalho CPU-bound",
+          "diagram": {
+            "labels": [
+              "PID 2 suspenso",
+              "PID 3 pronto",
+              "Próximo tick escolhe PID 3"
+            ],
+            "caption": "Previsão do modelo FIFO; confirme nos contadores calculados acima."
+          },
+          "explanation": "Suspensão retira elegibilidade de PID 2; PID 3 pode executar. A intervenção não prova que PID 2 seja malicioso nem implementa justiça."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "slow-predict",
+      "placement": "prediction",
+      "question": "Após filtrar para mostrar só PID 3, quem recebe CPU sob FIFO se PID 2 ainda executa?",
+      "correct": "keeps",
+      "options": [
+        {
+          "id": "hidden",
+          "label": "PID 3, porque PID 2 ficou invisível.",
+          "feedback": "O filtro só altera apresentação; PID 2 continua elegível e em execução."
+        },
+        {
+          "id": "keeps",
+          "label": "PID 2, pois o filtro não muda o motor.",
+          "feedback": "Correto: FIFO mantém o processo atual até uma mudança de elegibilidade; ocultá-lo não é essa mudança."
+        }
+      ]
+    },
+    {
+      "id": "slow-apply",
+      "placement": "activity",
+      "question": "Após suspender PID 2, PID 3 acumula um tick. Qual conclusão é sustentada?",
+      "correct": "limited",
+      "options": [
+        {
+          "id": "malicious",
+          "label": "PID 2 era um ataque e precisa ser eliminado no host.",
+          "feedback": "Não há evidência de ataque nem acesso ao host. A observação mostra competição no modelo, não intenção."
+        },
+        {
+          "id": "limited",
+          "label": "Retirar PID 2 da disputa permitiu progresso de PID 3 sob esta política.",
+          "feedback": "Correto: a intervenção muda elegibilidade e explica o novo tick de PID 3, sem generalizar para todo Linux."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "stat",
+      "title": "proc_pid_stat(5)",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html",
+      "author": "Linux man-pages project",
+      "section": "Campos state, utime e stime; não equivalentes aos ticks do modelo",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "wait",
+      "title": "wait(2)",
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html",
+      "author": "Linux man-pages project",
+      "section": "NOTES: processos zumbis e coleta",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

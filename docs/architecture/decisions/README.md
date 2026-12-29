@@ -9,4 +9,6 @@
 | [0005](0005-os-explorer.md) | Implementada | Player e cenários educacionais do OS Explorer |
 | [0006](0006-learning-platform.md) | Implementada | Conteúdo independente da UI, schema/links no build e prática local |
 
+| [0007](0007-process-manager.md) | Implementada | Processos/threads, CPU provisória e composição atômica com journal v2 |
+
 Novas ADRs devem registrar contexto, alternativas, decisão, consequências, estado e data. Revisões preservam o histórico e apontam eventual substituição. Aceita para planejamento não significa implementada.
