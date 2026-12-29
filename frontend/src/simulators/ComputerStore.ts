@@ -62,10 +62,24 @@ export class ComputerStore {
       value.schema !== 'kernellab.computer'
     )
       return fail('IMPORT_SCHEMA', 'Schema de computador inválido.');
-    if (value.version !== 2)
+    if (value.version !== 2 && value.version !== 3)
       return fail('IMPORT_VERSION', 'Versão não suportada.');
     if (Object.keys(value).sort().join(',') !== 'actions,config,schema,version')
       return fail('IMPORT_FIELDS', 'Campos inválidos.');
+    const configured =
+      Array.isArray(value.actions) &&
+      value.actions.some(
+        (a: unknown) =>
+          a !== null &&
+          typeof a === 'object' &&
+          'type' in a &&
+          a.type === 'scheduler.configure',
+      );
+    if ((value.version === 3) !== configured)
+      return fail(
+        'IMPORT_VERSION',
+        'Ações e versão do computador não correspondem.',
+      );
     return this.#commit(replayComputer(value.config, value.actions));
   };
 }

@@ -1,3 +1,4 @@
+import { parseConfigure } from '../scheduling/configuration';
 import { fail, success, type Result } from '../types';
 import type { ComputerAction } from './types';
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -12,6 +13,7 @@ const label = (v: unknown, max = 40): v is string =>
 export function parseAction(raw: unknown): Result<ComputerAction> {
   if (!record(raw) || typeof raw.type !== 'string')
     return fail('UNKNOWN_ACTION', 'Ação desconhecida.');
+  if (raw.type === 'scheduler.configure') return parseConfigure(raw);
   const shapes: Record<string, string[]> = {
     tick: ['type'],
     'process.create': [
