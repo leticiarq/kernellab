@@ -45,7 +45,12 @@ export function ProcessProperties({
         </div>
         <div>
           <dt>Prioridade</dt>
-          <dd>{process.priority} (metadado, sem efeito nesta política)</dd>
+          <dd>
+            {process.priority}{' '}
+            {state.scheduling?.settings.policy.startsWith('priority')
+              ? '(menor valor é mais urgente)'
+              : '(sem efeito nesta política)'}
+          </dd>
         </div>
         <div>
           <dt>Status de saída</dt>

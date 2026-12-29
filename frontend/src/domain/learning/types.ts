@@ -34,7 +34,7 @@ export interface Exercise {
 export interface Experiment {
   id: string;
   kind: 'conceptual' | 'educational-trace' | 'simulator';
-  model?: 'processes';
+  model?: 'processes' | 'scheduling';
   title: string;
   instructions: string;
   href: string;

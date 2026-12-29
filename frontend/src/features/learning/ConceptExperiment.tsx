@@ -1,3 +1,4 @@
+import { SchedulingLessonLab } from '../scheduling/SchedulingLessonLab';
 import { useState } from 'react';
 import type { Experiment } from '../../domain/learning/types';
 import { Button, Alert } from '../../components/ui';
@@ -30,6 +31,7 @@ export function ConceptExperiment({
       </Alert>
       <p>{experiment.instructions}</p>
       {experiment.model === 'processes' && <ProcessLearningLab />}
+      {experiment.model === 'scheduling' && <SchedulingLessonLab />}
       {experiment.model && (
         <p>
           Os desenhos a seguir são comparações conceituais; os controles acima

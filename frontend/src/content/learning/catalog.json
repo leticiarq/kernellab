@@ -230,6 +230,76 @@
       "aliases": ["translation lookaside buffer"],
       "definition": "Cache de traduções de endereços usado pelo hardware em sistemas que o oferecem; não é simulado aqui.",
       "lessonId": "os.memoria"
+    },
+    {
+      "id": "scheduling",
+      "term": "Escalonamento",
+      "aliases": ["scheduling", "scheduler"],
+      "definition": "Escolha de uma tarefa elegível para receber CPU segundo uma política.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "burst",
+      "term": "Burst de CPU",
+      "aliases": ["CPU burst", "burstTicks"],
+      "definition": "Demanda de serviço de CPU declarada em ticks no modelo sem I/O; não é duração de parede medida no host.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "quantum",
+      "term": "Quantum",
+      "aliases": ["time slice", "fatia de tempo"],
+      "definition": "Limite de ticks consecutivos de uma rodada de Round Robin antes de reinserir a tarefa não concluída.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "preemption",
+      "term": "Preempção",
+      "aliases": ["preemption", "preemptive"],
+      "definition": "Interrupção de uma tarefa ainda elegível para ceder a CPU a outra; não significa terminar a tarefa.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "arrival",
+      "term": "Chegada",
+      "aliases": ["arrival", "arrivalTick"],
+      "definition": "Instante lógico em que uma tarefa passa a estar disponível no playground.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "turnaround",
+      "term": "Turnaround",
+      "aliases": ["tempo de retorno"],
+      "definition": "Intervalo da chegada até a conclusão; inclui os diferentes tempos que ocorrerem entre esses instantes.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "response",
+      "term": "Tempo de resposta",
+      "aliases": ["response time"],
+      "definition": "Intervalo da chegada até a primeira execução no modelo; não é o tempo até concluir.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "waiting",
+      "term": "Tempo de espera",
+      "aliases": ["waiting time"],
+      "definition": "Tempo aguardando em fila pronta. Sem I/O ou custo extra, coincide com turnaround menos burst.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "utilization",
+      "term": "Utilização de CPU",
+      "aliases": ["CPU utilization"],
+      "definition": "Razão entre ticks úteis e intervalo observado, incluindo ociosidade inicial na convenção do playground.",
+      "lessonId": "os.escalonamento"
+    },
+    {
+      "id": "throughput",
+      "term": "Throughput",
+      "aliases": ["vazão"],
+      "definition": "Quantidade de tarefas concluídas por unidade de tempo; no modelo, concluídos por tick.",
+      "lessonId": "os.escalonamento"
     }
   ]
 }

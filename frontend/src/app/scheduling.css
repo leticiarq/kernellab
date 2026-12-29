@@ -1,0 +1,85 @@
+.schedule-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+.schedule-result {
+  min-width: 0;
+  margin-top: var(--space-5);
+}
+.schedule-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-5);
+}
+.schedule-check input {
+  accent-color: var(--primary);
+  width: auto;
+}
+.task-editor input {
+  min-width: 5rem;
+  max-width: 8rem;
+}
+.task-editor th {
+  white-space: nowrap;
+}
+.schedule-gantt {
+  margin: var(--space-5) 0;
+  min-width: 0;
+}
+.schedule-gantt figcaption {
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+.gantt-scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.gantt-scroll svg {
+  display: block;
+}
+.gantt-axis {
+  stroke: var(--border-control);
+}
+.gantt-scale {
+  fill: var(--muted);
+  font: 12px var(--font-code);
+}
+.gantt-work rect {
+  fill: var(--primary);
+  stroke: var(--surface-raised);
+}
+.gantt-work text {
+  fill: var(--on-primary);
+  font: 12px var(--font-code);
+}
+.gantt-alternate rect {
+  fill: var(--accent);
+  stroke: var(--surface-raised);
+}
+.gantt-alternate text {
+  fill: var(--surface);
+  font: 12px var(--font-code);
+}
+.gantt-idle rect {
+  fill: var(--surface-soft);
+  stroke: var(--border-control);
+  stroke-dasharray: 4 3;
+}
+.gantt-idle text {
+  fill: var(--text);
+  font: 12px var(--font-code);
+}
+.schedule-result .alert {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .schedule-comparison {
+    grid-template-columns: 1fr;
+  }
+}

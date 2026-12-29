@@ -1,3 +1,5 @@
+import { ProcessSchedulerPanel } from '../scheduling/ProcessSchedulerPanel';
+import { policyNames } from '../../domain/scheduling/types';
 import { useState, useSyncExternalStore } from 'react';
 import type { ComputerStore } from '../../simulators/ComputerStore';
 import { diagnostics } from '../../domain/processes/queries';
@@ -49,9 +51,12 @@ export function ProcessManager({
         ou recurso do hospedeiro é alterado.
       </p>
       <Alert>
-        CPU única. Política provisória FIFO não preemptiva por processo; uma
-        thread executa por tick. Prioridade é metadado. Memória é demanda
-        declarada, sem alocação/release físico.
+        CPU única.{' '}
+        {state.scheduling
+          ? `Política ${policyNames[state.scheduling.settings.policy]}, com orçamento finito adicional por processo.`
+          : 'Política provisória FIFO não preemptiva; prioridade é metadado até configurar uma política de prioridade.'}{' '}
+        Uma thread executa por tick. Memória é demanda declarada, sem alocação
+        no modelo.
       </Alert>
       <section className="panel" aria-label="Sessão e cenários">
         <h2>Sessão simulada</h2>
@@ -147,7 +152,7 @@ export function ProcessManager({
           .
         </p>
         <p>
-          Prontos (ordem FIFO):{' '}
+          Prontos (ordem de entrada):{' '}
           {state.processes.ready.length
             ? state.processes.ready.map((pid) => `PID ${pid}`).join(' → ')
             : 'fila vazia'}
@@ -166,13 +171,17 @@ export function ProcessManager({
             .join(', ') || 'nenhum'}
           .
         </p>
-        <Alert>{diagnostics(state.processes)}</Alert>
+        <Alert>
+          {state.scheduling?.trace.at(-1)?.reason ??
+            diagnostics(state.processes)}
+        </Alert>
         <p>
           Filtrar uma tabela muda a visibilidade, não o consumo de CPU nem o
           isolamento. Propriedade é metadado; autorização real entre usuários
           ainda não é implementada.
         </p>
       </section>
+      <ProcessSchedulerPanel store={store} report={report} />
       <ProcessCreate
         store={store}
         items={state.processes.items}
@@ -246,9 +255,9 @@ export function ProcessManager({
       <details className="panel">
         <summary>Exportar / importar computador virtual</summary>
         <p>
-          Schema próprio v2, sem alterar exports v1 do laboratório de relógio. A
-          importação válida substitui a sessão por replay; erro preserva o
-          estado anterior.
+          Schema próprio v2 (FIFO provisório) ou v3 (scheduler configurado), sem
+          alterar exports v1 do laboratório de relógio. A importação válida
+          substitui a sessão por replay; erro preserva o estado anterior.
         </p>
         <label>
           JSON do computador

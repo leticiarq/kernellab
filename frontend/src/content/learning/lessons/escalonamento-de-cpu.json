@@ -1,0 +1,221 @@
+{
+  "id": "os.escalonamento",
+  "slug": "escalonamento-de-cpu",
+  "module": "escalonamento",
+  "level": "iniciante",
+  "title": "Escalonamento de CPU e métricas",
+  "summary": "Preveja seis políticas, compare a mesma carga e explique fila, preempção, espera e resposta com evidências.",
+  "objectives": [
+    "Construir a ordem de execução de FCFS, SJF, SRTF, Round Robin e prioridade com ou sem preempção.",
+    "Calcular turnaround, resposta e espera em uma carga sem I/O.",
+    "Comparar utilização e throughput com intervalo e unidades explícitos.",
+    "Demonstrar que alterar política não torna um processo bloqueado elegível."
+  ],
+  "prerequisites": ["os.processos"],
+  "terms": [
+    "scheduling",
+    "scheduler",
+    "escalonamento",
+    "CPU",
+    "FCFS",
+    "SJF",
+    "SRTF",
+    "Round Robin",
+    "quantum",
+    "priority",
+    "prioridade",
+    "preemption",
+    "preempção",
+    "turnaround",
+    "response time",
+    "waiting time",
+    "throughput",
+    "utilization"
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "kind": "problem",
+      "title": "Um problema cotidiano",
+      "markdown": "Uma tarefa longa começa antes de uma pequena ação interativa. Uma única CPU não pode executar ambas ao mesmo tempo no nosso modelo. Quem espera? Uma decisão que reduz o tempo total de uma tarefa pode piorar a primeira resposta de outra. Não existe uma política vencedora para todo objetivo."
+    },
+    {
+      "id": "purpose",
+      "kind": "purpose",
+      "title": "Para que serve",
+      "markdown": "O **escalonador** escolhe entre tarefas elegíveis para receber CPU. **Carga** é o conjunto de tarefas e seus parâmetros. **Chegada** é quando uma tarefa fica disponível; **burst** é sua demanda de CPU em ticks. **Tick** é uma unidade lógica inteira, sem correspondência obrigatória com segundos. O playground não tem I/O, custo de troca, múltiplas CPUs ou estimativa de burst: ele conhece a demanda declarada."
+    },
+    {
+      "id": "analogy",
+      "kind": "analogy",
+      "title": "Analogia e seus limites",
+      "markdown": "Uma fila para um único atendente ajuda a pensar em FCFS: a ordem de entrada conta. Dividir atendimento em rodadas curtas lembra Round Robin. O limite da analogia: uma tarefa pode preservar seu contexto ao ser interrompida; pessoas não são instruções. Em sistemas reais, demandas futuras geralmente não são conhecidas e há custo de trocar contexto, isto é, salvar uma execução e restaurar outra."
+    },
+    {
+      "id": "technical",
+      "kind": "technical",
+      "title": "Como funciona",
+      "markdown": "**FCFS** (First Come, First Served) usa a ordem de chegada e mantém a tarefa até terminar. **SJF não preemptivo** (Shortest Job First) escolhe o menor burst entre as disponíveis quando a CPU fica livre; uma chegada mais curta não interrompe a atual. **SRTF** (Shortest Remaining Time First) reavalia o trabalho restante em cada limite de tick e pode trocar para a tarefa mais curta.\n\n**Round Robin** usa uma fila e um **quantum**, o máximo de ticks consecutivos por rodada. Ao esgotar o quantum sem concluir, a tarefa volta ao fim da fila, depois das chegadas naquele limite. Se não há concorrente, ela pode receber nova rodada; renovar quantum não significa trocar para outra tarefa. **Prioridade não preemptiva** escolhe o menor número e mantém a execução; **prioridade preemptiva** reavalia a escolha a cada tick. Preempção significa interromper uma tarefa ainda elegível para ceder CPU.\n\nNossa prioridade vai de -20 a 19, com menor número mais urgente. Empates de seleção usam chegada e depois ID ASCII estável, sem depender da ordem das linhas. P10 vem antes de P2 nessa ordem textual. Na fila FCFS/RR, tarefas já esperando mantêm posição; chegadas simultâneas usam esse desempate. SRTF/prioridade preemptiva também usam a chave completa para desempatar. Não há envelhecimento, ajuste gradual de prioridade por espera; tarefas menos favorecidas podem esperar muito. MLQ/MLFQ continuam planejados, sem regras inventadas.\n\nOrdem em um limite t: primeiro a conclusão do intervalo anterior; depois chegadas em t; em seguida reinserção do quantum esgotado, se a tarefa não concluiu; escolha e execução em [t,t+1). O fim é exclusivo: [0,2) consome dois ticks, não três. A fila do trace é registrada após a escolha, sem a tarefa na CPU.",
+      "diagram": {
+        "labels": [
+          "Chegada → elegibilidade",
+          "Conclusão anterior e chegadas antes da reinserção RR",
+          "Escolha por política → CPU em [t,t+1)",
+          "Fila, CPU e resultado → métricas do mesmo trace"
+        ],
+        "caption": "Modelo educacional discreto, não o scheduler de uma versão do Linux."
+      }
+    },
+    {
+      "id": "worked",
+      "kind": "worked",
+      "title": "Exemplo resolvido",
+      "markdown": "Carga: P1 chega em 0 e precisa de 5 ticks; P2=(1,3); P3=(2,1). Em FCFS: P1 [0,5), P2 [5,8), P3 [8,9). Para P2, turnaround = 8−1 = 7, resposta = 5−1 = 4, espera = 7−3 = 4.\n\nEm SJF não preemptivo, P1 não é interrompido; depois executa P3 [5,6) e P2 [6,9). Em SRTF: P1 [0,1), P2 [1,2), P3 [2,3), P2 [3,5), P1 [5,9). Com prioridades P1=3, P2=2, P3=1, os exemplos de prioridade sem/com preempção coincidem, respectivamente, com SJF/SRTF nesta carga; isso não os torna algoritmos equivalentes.\n\nRound Robin, quantum 2: P1 [0,2), P2 [2,4), P3 [4,5), P1 [5,7), P2 [7,8), P1 [8,9). Conclusões: P1=9, P2=8, P3=5. São cálculos deste exemplo; o simulador calcula novas cargas, sem reutilizar esses resultados fixos."
+    },
+    {
+      "id": "prediction",
+      "kind": "prediction",
+      "title": "Antes de experimentar",
+      "markdown": "A tarefa A precisa de 4 ticks e chega em 0; B precisa de 1 e chega exatamente em 2. Sob Round Robin, quantum 2, B entra antes ou depois de A voltar ao fim da fila? E se A já tivesse concluído no tick 2?"
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Experimente uma hipótese",
+      "markdown": "Use a sessão isolada abaixo para observar FCFS, aplicar SRTF e depois Round Robin. Avance um passo por vez e consulte as fatias textuais. No [playground](#/scheduling), compare lado a lado a mesma carga e altere uma chegada ou quantum. A edição limpa o trace anterior; calcular aplica a carga. Anote a primeira resposta e a conclusão de P1/P3 antes de decidir qual resultado atende seu objetivo."
+    },
+    {
+      "id": "cause",
+      "kind": "cause",
+      "title": "Resultado e causa",
+      "markdown": "No exemplo, SRTF permite que a tarefa curta termine cedo porque reavalia o restante, enquanto SJF espera a tarefa longa atual terminar. Round Robin dá oportunidades por rodadas sem conhecer o menor restante. Com custo zero, as três tarefas precisam dos mesmos nove ticks úteis; mudar a política não cria CPU nem reduz os bursts.\n\n**Turnaround = conclusão − chegada. Resposta = primeira execução − chegada. Espera = turnaround − burst**, somente neste modelo sem I/O. **Utilização = ticks úteis / intervalo total**, contado desde zero e incluindo ociosidade inicial. **Throughput = concluídos / intervalo**, em tarefas por tick. Médias exibidas são dos concluídos; métricas finais de tarefas incompletas ficam ausentes. Em tick zero não há denominador: mostra-se —, sem inventar zero por cento. Se o limite interrompe a execução, isso não é conclusão.\n\nSe houver bloqueio, turnaround inclui tempo bloqueado; não se pode chamar todo turnaround−burst de espera na fila pronta. Com custo de troca, é preciso separar ticks úteis e custo, definir como ele entra no intervalo e contabilizar estados. Essas extensões não estão no playground atual."
+    },
+    {
+      "id": "security",
+      "kind": "security",
+      "title": "Segurança e uso real",
+      "markdown": "Escolhas de CPU afetam disponibilidade e latência percebida. Prioridade sem envelhecimento pode prolongar a espera de outras tarefas; quantum curto com custo real pode aumentar overhead, trabalho adicional de coordenação. Não concluímos que menor quantum sempre melhora tudo.\n\nNo Process Manager, um scheduler configurado só escolhe processos prontos/executando, preserva threads bloqueadas e processos suspensos e usa orçamento adicional explícito por processo. Ao acabar, o processo termina no modelo e seu pai pode coletar status. Não calculamos espera pela fórmula sem I/O nesse modo. A política decide por processo, diferente do modelo de threads do Linux. Nosso Round Robin não é uma implementação de SCHED_RR do Linux; números de prioridade, classes, custos e regras reais diferem."
+    },
+    {
+      "id": "activity",
+      "kind": "activity",
+      "title": "Aplique o que aprendeu",
+      "markdown": "Investigue no [playground](#/scheduling): compare FCFS e SRTF na carga inicial; registre primeira execução, conclusão e espera de P1 e P3. Troque apenas a política B para Round Robin e varie quantum entre 1 e 3. Identifique um ganho e uma perda para o objetivo de resposta rápida da tarefa curta. Depois carregue CPU ociosa e confira numerador/denominador da utilização.\n\nNo [Process Manager](#/processes), carregue pai aguarda filho, configure RR e dê ao filho um orçamento de 1 tick. Confira que o pai bloqueado não consome CPU, o filho conclui e a espera/coleta libera o pai. Compare também uma thread bloqueada com outra pronta no mesmo processo. A política não remove a causa de um bloqueio."
+    },
+    {
+      "id": "feedback",
+      "kind": "feedback",
+      "title": "O que conferir na explicação",
+      "markdown": "Sua explicação deve ligar decisão a evidência do trace, sem declarar um algoritmo universalmente melhor. SJF não interrompe a tarefa atual; SRTF pode. Chegada em um limite de quantum entra antes da tarefa reinserida. Conclusão no mesmo limite vence a reinserção: tarefa concluída não volta à fila. Resposta mede a primeira execução, não o término. Utilização alta não prova baixa latência nem distribuição justa. IDs e texto distinguem tarefas; cores não são medições. Anotar registra sua investigação, sem avaliar semanticamente a justificativa."
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "title": "Fontes e próximos passos",
+      "markdown": "As referências apresentam conceitos e diferenças em relação ao Linux. As convenções específicas do KernelLab estão acima e no guia do projeto. Reveja [processos](#/learning/programas-e-processos) e [investigação de lentidão](#/learning/investigar-lentidao). Próxima etapa: Memory Manager, preservando as transações atômicas; MLQ/MLFQ exigem especificação própria de filas, promoções/rebaixamentos, envelhecimento e quantum antes de implementação."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "scheduling-model",
+      "kind": "simulator",
+      "model": "scheduling",
+      "title": "Execute, compare e justifique a escolha",
+      "instructions": "Os controles executam o modelo determinístico da carga da aula. Depois compare as duas previsões conceituais e registre quais medidas sustentam sua conclusão.",
+      "href": "#/scheduling",
+      "futureIntegration": "A integração com Process Manager já preserva bloqueios, suspensão, threads e espera/coleta. Custos de contexto, I/O no playground, MLQ/MLFQ, múltiplas CPUs e scheduler Linux real não são implementados.",
+      "variants": [
+        {
+          "id": "nonpreemptive",
+          "label": "SJF não preemptivo",
+          "diagram": {
+            "labels": [
+              "P1 recebe CPU em 0",
+              "P3 chega em 2",
+              "P1 conclui em 5; P3 executa depois"
+            ],
+            "caption": "Previsão conceitual para testar no motor acima."
+          },
+          "explanation": "SJF escolhe ao liberar a CPU. A chegada de P3 não interrompe P1."
+        },
+        {
+          "id": "preemptive",
+          "label": "SRTF com a mesma carga",
+          "diagram": {
+            "labels": [
+              "P1 começa em 0",
+              "P2 preempta em 1",
+              "P3 preempta em 2 e conclui em 3"
+            ],
+            "caption": "Previsão conceitual; números devem ser conferidos no trace calculado."
+          },
+          "explanation": "SRTF reavalia o restante em cada tick; a tarefa menor pode interromper a atual. P1 termina mais tarde neste exemplo."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "sched-predict",
+      "placement": "prediction",
+      "question": "RR, quantum 2: A=(0,4), B=(2,1). Quem recebe CPU em [2,3)?",
+      "correct": "b",
+      "options": [
+        {
+          "id": "a",
+          "label": "A, porque sempre volta à fila antes das chegadas.",
+          "feedback": "Nesta convenção, chegadas no limite entram antes da reinserção do quantum esgotado; B recebe o próximo intervalo."
+        },
+        {
+          "id": "b",
+          "label": "B, pois chega antes da reinserção de A nesse limite.",
+          "feedback": "Correto: B executa [2,3); A permanece pronta e retoma depois. Se A já tivesse concluído, não seria reinserida."
+        }
+      ]
+    },
+    {
+      "id": "sched-metrics",
+      "placement": "activity",
+      "question": "P2 chega em 1, começa em 5, conclui em 8 e tem burst 3, sem I/O. Quais são turnaround, resposta e espera?",
+      "correct": "metrics",
+      "options": [
+        {
+          "id": "finish",
+          "label": "8, 8 e 3: todos são tempos absolutos ou demanda.",
+          "feedback": "As métricas são diferenças a partir da chegada: turnaround 8−1; resposta 5−1; espera turnaround−burst."
+        },
+        {
+          "id": "metrics",
+          "label": "7, 4 e 4 ticks, respectivamente.",
+          "feedback": "Correto: turnaround=7, resposta=4 e espera=7−3=4. Essa fórmula de espera depende da ausência de I/O e custo extra."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "ostep",
+      "title": "OSTEP — Scheduling: Introduction",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+      "author": "Remzi H. Arpaci-Dusseau e Andrea C. Arpaci-Dusseau",
+      "section": "Capítulo 7: hipóteses, métricas, FIFO/SJF/STCF e Round Robin",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "sched",
+      "title": "sched(7)",
+      "url": "https://man7.org/linux/man-pages/man7/sched.7.html",
+      "author": "Linux man-pages project",
+      "section": "Scheduling policies: threads, classes e SCHED_RR; diferenças do modelo",
+      "consulted": "2026-12-28"
+    },
+    {
+      "id": "kernel",
+      "title": "CFS Scheduler — Linux kernel documentation",
+      "url": "https://docs.kernel.org/scheduler/sched-design-CFS.html",
+      "author": "Linux kernel documentation contributors",
+      "section": "Overview e scheduling policies; contextualização, sem reproduzir CFS/EEVDF",
+      "consulted": "2026-12-28"
+    }
+  ]
+}

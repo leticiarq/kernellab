@@ -85,7 +85,7 @@
       "id": "security",
       "kind": "security",
       "title": "Segurança e uso real",
-      "markdown": "**Visibilidade** permite observar registros. **Isolamento** limita interferência entre contextos; esconder uma linha não cria esse limite. **Disponibilidade** é poder obter serviço quando necessário: trabalho sem alternância pode atrasar outros. O modelo impõe limites de registros para não aceitar criação ilimitada, mas não implementa quotas de CPU ou autorização por proprietário. Nenhum teste exige comandos ou alterações no host."
+      "markdown": "**Visibilidade** permite observar registros. **Isolamento** limita interferência entre contextos; esconder uma linha não cria esse limite. **Disponibilidade** é poder obter serviço quando necessário: trabalho sem alternância pode atrasar outros. O modelo impõe limites de registros; o scheduler opcional oferece orçamento didático finito de CPU, mas não implementa quotas Linux ou autorização por proprietário. Nenhum teste exige comandos ou alterações no host."
     },
     {
       "id": "activity",
@@ -103,7 +103,7 @@
       "id": "references",
       "kind": "references",
       "title": "Fontes e próximos passos",
-      "markdown": "Use a referência de estados observáveis do Linux para entender seus limites e a aula [programas e processos](#/learning/programas-e-processos) para revisar espera. O scheduler justo/preemptivo da etapa 07 permitirá repetir a investigação com outra política; memória da etapa 08 permitirá investigar pressão de RAM, ainda ausente aqui."
+      "markdown": "Use a referência de estados observáveis do Linux para entender seus limites e a aula [programas e processos](#/learning/programas-e-processos) para revisar espera. O [playground de escalonamento](#/scheduling) já permite repetir a investigação com seis políticas; a integração opcional no Process Manager preserva bloqueios. memória da etapa 08 permitirá investigar pressão de RAM, ainda ausente aqui. Explore também [escalonamento e métricas](#/learning/escalonamento-de-cpu)."
     }
   ],
   "experiments": [
@@ -114,7 +114,7 @@
       "title": "Altere uma condição e observe a CPU",
       "instructions": "Execute o experimento e compare suas evidências com as hipóteses abaixo. A anotação registra sua explicação, sem avaliação semântica automática.",
       "href": "#/processes",
-      "futureIntegration": "Repetir com as políticas da etapa 07; investigar RAM/swap somente após Memory Manager. Filtros não implementam isolamento nem permissões.",
+      "futureIntegration": "O experimento desta aula mantém FIFO provisório para comparar com a investigação original. O playground e o scheduler configurável do Process Manager já oferecem seis políticas; veja a aula de escalonamento. A etapa 08 integrará memória atomicamente. Exec, descritores e permissões completas continuam ausentes.",
       "variants": [
         {
           "id": "visibility",
